@@ -1720,7 +1720,7 @@ function dailyBonus(){if(LSG('bonusDay','')!==today()){LSS('bonusDay',today());s
 const SH={cart:[],cat:'canne',sel:{},cam:{p:null,l:null},hits:[]};
 const SHCAM={ingresso:[[0.0,1.45,1.2],[0.0,1.1,-5.0]],canne:[[-2.6,1.55,-2.4],[-4.9,1.3,-4.4]],mulinelli:[[1.4,1.35,-1.4],[3.6,0.85,-2.4]],esche:[[2.0,1.35,-5.0],[3.9,1.0,-7.4]],ami:[[-2.4,1.35,-5.0],[-2.6,1.2,-7.9]],piombi:[[-2.4,1.35,-5.0],[-2.6,1.0,-7.9]],fili:[[-0.4,1.35,-5.0],[-0.4,1.2,-7.9]],accessori:[[1.3,1.35,-5.2],[1.4,1.2,-7.9]],cassa:[[1.6,1.45,-3.0],[4.2,1.2,-4.1]],sedie:[[0.6,1.35,0.6],[2.8,0.05,-1.2]],ombrelloni:[[0.6,1.45,0.6],[2.8,1.2,-1.2]],abbigliamento:[[-1.3,1.6,1.6],[-3.8,1.1,-.6]],borsoni:[[-0.6,1.35,0.6],[-3.2,0.05,-1.2]],picchetti:[[-2.1,1.35,-3.6],[-4.9,1.0,-4.2]],torce:[[1.3,1.35,-5.2],[1.4,1.2,-7.9]],veicoli:[[0,1.25,-.5],[0,.15,-2.6]]};
 function shopTex(txt,o={}){return canvasTex(o.w||512,o.h||128,(g,W,H)=>{g.fillStyle=o.bg||'#12324a';g.fillRect(0,0,W,H);if(o.border){g.strokeStyle=o.border;g.lineWidth=8;g.strokeRect(6,6,W-12,H-12);}g.fillStyle=o.col||'#fff';g.textAlign='center';g.textBaseline='middle';let fs=o.fs||64;g.font=`800 ${fs}px Outfit,sans-serif`;while(g.measureText(txt).width>W-40&&fs>20){fs-=4;g.font=`800 ${fs}px Outfit,sans-serif`;}g.fillText(txt,W/2,H/2+3);});}
-function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=new T.Color('#1a1612');camera=new T.PerspectiveCamera(60,1,.05,80);
+function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=new T.Color('#cfe8ff');camera=new T.PerspectiveCamera(60,1,.05,80);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMappingExposure=.95;renderer.shadowMap.enabled=false;
   const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o}),box=(w,h,d,m,x,y,z,par=scene)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);par.add(b);return b;};
   scene.add(new T.HemisphereLight(0xfff4e0,0x6b5a45,.55));
@@ -1728,12 +1728,20 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
   // pavimento in parquet, pareti e soffitto
   const fl=canvasTex(512,512,(g,W,H)=>{for(let i=0;i<8;i++)for(let j=0;j<3;j++){const c=`hsl(${28+Math.random()*6},${38+Math.random()*10}%,${32+Math.random()*12}%)`;g.fillStyle=c;const off=(i%2)*85;g.fillRect(j*170-off,i*64,170,64);g.fillRect(j*170-off+510,i*64,170,64);g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(j*170-off,i*64,170,64);
     for(let k=0;k<6;k++){g.strokeStyle='rgba(60,30,10,.18)';g.beginPath();g.moveTo(j*170-off,i*64+8+k*9);g.bezierCurveTo(j*170-off+60,i*64+4+k*9,j*170-off+110,i*64+14+k*9,j*170-off+170,i*64+8+k*9);g.stroke();}}},[4,4]);
-  const flm=new T.Mesh(new T.PlaneGeometry(10,9),Object.assign(new T.MeshStandardMaterial({map:fl,roughness:.55,normalMap:ptex('wood_planks_nor_gl',[4,4]),normalScale:new T.Vector2(.6,.6)})));flm.rotation.x=-Math.PI/2;flm.position.set(0,0,-4);scene.add(flm);
+  const flm=new T.Mesh(new T.PlaneGeometry(10,11),Object.assign(new T.MeshStandardMaterial({map:fl,roughness:.55,normalMap:ptex('wood_planks_nor_gl',[4,4]),normalScale:new T.Vector2(.6,.6)})));flm.rotation.x=-Math.PI/2;flm.position.set(0,0,-3);scene.add(flm);
   const wallM=texMat(M('#e9e1d2',{roughness:.95}),'painted_plaster_wall',[3,1],{k:1.05,n:.6}),wall=(w,h,x,y,z,ry)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),wallM);p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);return p;};
-  wall(10,3,0,1.5,-8.5,0);wall(9,3,-5,1.5,-4,Math.PI/2);wall(9,3,5,1.5,-4,-Math.PI/2);const ce=new T.Mesh(new T.PlaneGeometry(10,9),texMat(M('#f4f1ea'),'white_plaster_02',[3,3],{k:1.05,n:.5}));ce.rotation.x=Math.PI/2;ce.position.set(0,3,-4);scene.add(ce);
-  box(10,.14,.05,M('#1d5f8a'),0,2.93,-8.47);{const zm=texMat(M('#5a3d28'),'wood_planks',[6,.2],{k:1.2});box(10,.1,.03,zm,0,.05,-8.48);box(.03,.1,9,zm,-4.98,.05,-4);box(.03,.1,9,zm,4.98,.05,-4);}box(.05,.14,9,M('#1d5f8a'),-4.97,2.93,-4);
+  wall(10,3,0,1.5,-8.5,0);wall(11,3,-5,1.5,-3,Math.PI/2);wall(11,3,5,1.5,-3,-Math.PI/2);const ce=new T.Mesh(new T.PlaneGeometry(10,11),texMat(M('#f4f1ea'),'white_plaster_02',[3,3],{k:1.05,n:.5}));ce.rotation.x=Math.PI/2;ce.position.set(0,3,-3);scene.add(ce);
+  box(10,.14,.05,M('#1d5f8a'),0,2.93,-8.47);{const zm=texMat(M('#5a3d28'),'wood_planks',[6,.2],{k:1.2});box(10,.1,.03,zm,0,.05,-8.48);box(.03,.1,11,zm,-4.98,.05,-3);box(.03,.1,11,zm,4.98,.05,-3);}box(.05,.14,11,M('#1d5f8a'),-4.97,2.93,-3);
   // ingresso con vetrina luminosa
-  const fw=new T.Mesh(new T.PlaneGeometry(10,3),M('#cfd8dc',{transparent:true,opacity:.25,emissive:'#bfe3ff',emissiveIntensity:.6}));fw.position.set(0,1.5,.45);fw.rotation.y=Math.PI;scene.add(fw);
+  {const W=texMat(M('#e9e1d2',{roughness:.95}),'painted_plaster_wall',[1,1],{k:1.05,n:.6}),Z=2.5,seg=(x0,x1,y0,y1)=>{const p=new T.Mesh(new T.PlaneGeometry(x1-x0,y1-y0),W);p.position.set((x0+x1)/2,(y0+y1)/2,Z);p.rotation.y=Math.PI;scene.add(p);};
+    // parete d'ingresso: porta a vetri al centro e due vetrine luminose sul giorno
+    seg(-5,-4,0,3);seg(-1.8,-.7,0,3);seg(.7,1.8,0,3);seg(4,5,0,3);seg(-.7,.7,2.3,3);for(const [a,b] of [[-4,-1.8],[1.8,4]]){seg(a,b,0,.8);seg(a,b,2.4,3);}
+    const fr=M('#3a3f46',{metalness:.6,roughness:.35}),sky=M('#cfe8ff',{emissive:'#cfe8ff',emissiveIntensity:.9});
+    for(const [x,w,y,h] of [[-2.9,2.2,1.6,1.6],[2.9,2.2,1.6,1.6],[0,1.4,1.15,2.3]]){const g=new T.Mesh(new T.PlaneGeometry(w,h),sky);g.position.set(x,y,Z+.06);g.rotation.y=Math.PI;scene.add(g);
+      box(w,.06,.08,fr,x,y-h/2,Z);box(w,.06,.08,fr,x,y+h/2,Z);box(.06,h,.08,fr,x-w/2,y,Z);box(.06,h,.08,fr,x+w/2,y,Z);}
+    box(.03,2.3,.06,fr,0,1.15,Z);box(.04,.5,.04,M('#c0c4c8',{metalness:.9,roughness:.2}),-.12,1.1,Z-.06);box(.04,.5,.04,M('#c0c4c8',{metalness:.9,roughness:.2}),.12,1.1,Z-.06);
+    const ap=new T.Mesh(new T.PlaneGeometry(.5,.18),new T.MeshBasicMaterial({map:shopTex('APERTO',{bg:'#1f7a3a',fs:80})}));ap.position.set(.4,1.6,Z-.01);ap.rotation.y=Math.PI;scene.add(ap);
+    const zm=texMat(M('#5a3d28'),'wood_planks',[6,.2],{k:1.2});box(3.3,.1,.03,zm,-3.35,.05,Z-.02);box(3.3,.1,.03,zm,3.35,.05,Z-.02);box(.05,.14,11,M('#1d5f8a'),4.97,2.93,-3);box(10,.14,.05,M('#1d5f8a'),0,2.93,Z-.03);}
   // insegna
   const sg=new T.Mesh(new T.PlaneGeometry(3.4,.6),new T.MeshBasicMaterial({map:shopTex('PESCA SPORT · LAZIO',{bg:'#0f3b57',col:'#ffd76a',border:'#ffd76a',w:1024,h:180,fs:90})}));sg.position.set(-.4,2.62,-8.44);sg.scale.set(.8,.8,1);scene.add(sg);
   const lab=(t,x,y,z,ry=0)=>{const p=new T.Mesh(new T.PlaneGeometry(1.6,.36),new T.MeshBasicMaterial({map:shopTex(t,{bg:'#1d5f8a',fs:70})}));p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);};
@@ -1742,7 +1750,7 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
   // insegne degli sponsor sopra ogni reparto (loghi veri)
   {const TL=new T.TextureLoader(),logo=(f,w,x,y,z,ry)=>{const t=TL.load(GBASE+'img/logo/'+f+'.jpg',tx=>{const a=tx.image.height/tx.image.width;m.scale.y=a;});t.encoding=T.sRGBEncoding;const m=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.scale.y=.4;m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);const fr=new T.Mesh(new T.BoxGeometry(w+.08,.02,.06),new T.MeshStandardMaterial({color:'#2b2f36'}));fr.position.set(x,y+.02,z);fr.rotation.y=ry;return m;};
     logo('trabucco',.7,-4.92,2.4,-3.0,Math.PI/2);logo('trabucco',.55,-1.9,2.68,-3.43,0);
-    logo('shimano',.9,4.55,2.05,-6.15,-Math.PI/2);logo('shimano',.8,3.33,.55,-2.6,-Math.PI/2);
+    logo('shimano',.8,4.93,2.55,-5.4,-Math.PI/2);logo('shimano',.8,3.33,.55,-2.6,-Math.PI/2);
     logo('maver',.6,2.42,2.22,-7.94,0);logo('daiwa',.6,-1.98,2.22,-7.94,0);logo('daiwa',.6,.22,2.22,-7.94,0);
     logo('colmic',1,2.2,1.75,-.05,Math.PI);logo('caperlan',.42,3.9-.36,1.98,-7.7+.36,-Math.PI/4);logo('tubertini',.6,-4.92,2.4,-1.68,Math.PI/2);logo('badbass',1.4,4.93,1.9,-3.6,-Math.PI/2);}
   // vetrina barchino e drone al centro del negozio
@@ -1796,8 +1804,8 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
   {const RL=Object.keys(REEL_COL);for(let i=0;i<5;i++){const g=realReel(RL[i],{mod:['front','long','mult','front','long'][i],sz:['M','L','S','S','M'][i],col:RCOL[i%3]});g.position.set(3.8,.95,-1.5-i*.55);g.rotation.y=Math.PI/2;scene.add(g);}}
   box(.35,.25,.3,M('#2b2f36'),3.9,1.33,-4.0);box(.3,.12,.02,M('#5ee08a',{emissive:'#1f7a3a',emissiveIntensity:.8}),3.75,1.5,-3.95);
   // poster delle specie con le foto vere
-  ['Orata','Spigola','Sarago maggiore'].forEach((n,i)=>{if(!FISHLOC[n])return;const tx=new T.TextureLoader().load(GBASE+FISHLOC[n].f);tx.encoding=T.sRGBEncoding;const p=new T.Mesh(new T.PlaneGeometry(.9,.6),new T.MeshBasicMaterial({map:tx}));p.position.set(4.97,1.9,-5.2-i*1.05);p.rotation.y=-Math.PI/2;scene.add(p);
-    const t=new T.Mesh(new T.PlaneGeometry(.9,.16),new T.MeshBasicMaterial({map:shopTex(n.toUpperCase(),{bg:'#0f3b57',fs:60})}));t.position.set(4.97,1.52,-5.2-i*1.05);t.rotation.y=-Math.PI/2;scene.add(t);});
+  ['Orata','Spigola','Sarago maggiore'].forEach((n,i)=>{if(!FISHLOC[n])return;const tx=new T.TextureLoader().load(GBASE+FISHLOC[n].f);tx.encoding=T.sRGBEncoding;const p=new T.Mesh(new T.PlaneGeometry(.9,.6),new T.MeshBasicMaterial({map:tx}));p.position.set(4.97,1.9,1.8-i*1.05);p.rotation.y=-Math.PI/2;scene.add(p);
+    const t=new T.Mesh(new T.PlaneGeometry(.9,.16),new T.MeshBasicMaterial({map:shopTex(n.toUpperCase(),{bg:'#0f3b57',fs:60})}));t.position.set(4.97,1.52,1.8-i*1.05);t.rotation.y=-Math.PI/2;scene.add(t);});
   // il commesso
   const so=makeAngler({suit:'jacket',j:'#7a3b2e',j2:'#5e2c22',hat:'none',beard:'full',beardCol:'#8a8a84',hair:'#8a8a84',glasses:true,skin:'#d8a588',p:'#3a3a3a'});
   SH.clerk={obj:so,pose:JSON.parse(JSON.stringify(POSES.stand)),target:'stand',walk:0,moving:false,speed:1,pos:new T.Vector3(4.45,0,-3.6),rotY:Math.PI/2,holding:-1,reelSpin:0,crank:0,faceTo:null};scene.add(so);
