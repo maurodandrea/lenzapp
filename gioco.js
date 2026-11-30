@@ -1304,10 +1304,10 @@ const SAT={cache:new Map(),any:false};
 function satLoad(z,x,y,k){const o={m:null,ok:false,t:M3.t};SAT.cache.set(k,o);
   const n=2**z,lo=i=>i/n*360-180,la=j=>Math.atan(Math.sinh(Math.PI*(1-2*j/n)))/R,a=PJ(la(y),lo(x)),b=PJ(la(y+1),lo(x+1)),h=z<11?-.003:z<15?-.001:z<16?0:z<17?.0004:z<18?.0007:.0009;
   const m=new T.Mesh(flatGeo([a[0],h,-a[1],b[0],h,-a[1],a[0],h,-b[1],b[0],h,-b[1]],[0,1,1,1,0,0,1,0],[0,2,1,1,2,3]),new T.MeshBasicMaterial({color:M3.tint?M3.tint.clone():0xffffff,side:T.DoubleSide,toneMapped:false}));m.visible=false;M3.S.add(m);o.m=m;
-  new T.TextureLoader().setCrossOrigin('anonymous').load(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,t=>{if(!M3.S||!o.m){t.dispose();return;}t.encoding=T.sRGBEncoding;t.anisotropy=8;m.material.map=t;m.material.needsUpdate=true;o.ok=true;SAT.any=true;},undefined,()=>{});}
+  new T.TextureLoader().setCrossOrigin('anonymous').load(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,t=>{if(!M3.S||!o.m){t.dispose();return;}t.encoding=T.sRGBEncoding;t.anisotropy=8;m.material.map=t;m.material.needsUpdate=true;o.ok=true;SAT.any=true;},undefined,()=>{setTimeout(()=>{if(SAT.cache.get(k)===o&&!o.ok){if(o.m){M3.S?.remove(o.m);o.m.geometry.dispose();o.m.material.dispose();o.m=null;}SAT.cache.delete(k);}},3000);});}
 function satTiles(cx,cy,z,rad,on,need){const lat=cy/KY+LAT0,lon=cx/KX+LON0,n=2**z,tx=Math.floor((lon+180)/360*n),ty=Math.floor((1-Math.log(Math.tan(lat*R)+1/Math.cos(lat*R))/Math.PI)/2*n);
   if(!on)return;for(let dx=-rad;dx<=rad;dx++)for(let dy=-rad;dy<=rad;dy++){const k=z+'/'+(tx+dx)+'/'+(ty+dy);need.add(k);if(!SAT.cache.has(k))satLoad(z,tx+dx,ty+dy,k);}}
-function satUpdate(cx,cy,fast){const need=new Set();satTiles(cx,cy,10,2,true,need);satTiles(cx,cy,13,2,true,need);satTiles(cx,cy,15,2,!fast,need);satTiles(cx,cy,16,2,!fast,need);satTiles(cx,cy,17,2,!fast,need);satTiles(cx,cy,18,1,!fast,need);
+function satUpdate(cx,cy,fast,hi){const need=new Set();satTiles(cx,cy,10,2,true,need);satTiles(cx,cy,13,2,true,need);if(hi){satTiles(cx,cy,15,2,true,need);satTiles(cx,cy,16,2,!fast,need);}else{satTiles(cx,cy,15,1,true,need);satTiles(cx,cy,16,1,!fast,need);satTiles(cx,cy,17,1,!fast,need);satTiles(cx,cy,18,1,!fast,need);}
   for(const [k,o] of SAT.cache){const v=need.has(k);if(o.m)o.m.visible=v&&o.ok;if(v)o.t=M3.t;}
   if(SAT.cache.size>260){[...SAT.cache].filter(([k])=>!need.has(k)).sort((a,b)=>a[1].t-b[1].t).slice(0,SAT.cache.size-220).forEach(([k,o])=>{if(o.m){M3.S.remove(o.m);o.m.geometry.dispose();o.m.material.map?.dispose();o.m.material.dispose();o.m=null;}SAT.cache.delete(k);});}
   if(M3.deco)M3.deco.visible=!SAT.any;}
@@ -1464,7 +1464,7 @@ function draw3D(dt){const c=MP.car,P=carPose(),car=M3.car;M3.t+=dt;const t=M3.t;
   // telecamera dietro l'auto, poco sopra il tetto: la strada scorre alla velocità vera (pizzica per allontanarti)
   const fx=Math.sin(M3.yaw),fz=Math.cos(M3.yaw),cam=M3.cam,Z=M3.zoom||1,TL=M3.tilt||1,co=Math.cos(M3.orb||0),si=Math.sin(M3.orb||0),back=M3.hi?(.22+Math.min(c.v,10)*.03)*Z:(.0105+Math.min(c.v,1.8)*.002)*Z,ox=-fx*back,oz=-fz*back,tp=new T.Vector3(P.x+ox*co-oz*si,M3.hi?(.45+Math.min(c.v,10)*.06)*Z*TL:Math.max(.0022,(.0032*Z+.0006)*TL),-P.y+ox*si+oz*co);
   if(!M3.cp)M3.cp=tp.clone();M3.cp.lerp(tp,Math.min(1,dt*5));cam.position.copy(M3.cp);if(M3.hi)cam.lookAt(P.x+fx*.06,0,-P.y+fz*.06);else cam.lookAt(P.x+fx*.018,.0012,-P.y+fz*.018);car.scale.setScalar(M3.hi?.11*Math.max(2.5,Z*2.5):.11);car.position.y=.00125;
-  const la=.06+Math.min(c.v,10)*.03,lx=P.x+fx*la,ly=P.y-fz*la;satUpdate(lx,ly,!M3.hi&&(Z>2.5||c.v>3.5));M3.S.fog.near=(M3.hi?2.5:1.2)*Math.max(1,Z);M3.S.fog.far=(M3.hi?7:4.5)*Math.max(1,Z);
+  const la=.06+Math.min(c.v,10)*.03,lx=P.x+fx*la,ly=P.y-fz*la;satUpdate(lx,ly,M3.hi?c.v>4:(Z>2.5||c.v>3.5),M3.hi);M3.S.fog.near=(M3.hi?2.5:1.2)*Math.max(1,Z);M3.S.fog.far=(M3.hi?7:4.5)*Math.max(1,Z);
   M3.sun.position.set(P.x+M3.sunDir.x*3,M3.sunDir.y*3,-P.y+M3.sunDir.z*3);M3.sun.target.position.set(P.x,0,-P.y);
   M3.wn.offset.x+=dt*.02;M3.wn.offset.y+=dt*.013;
   M3.pins.forEach((p,i)=>{p.position.y=.008+Math.sin(t*2.2+i)*.006;p.children[0].parent.rotation.y=t*.8;});
