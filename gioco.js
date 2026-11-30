@@ -1179,7 +1179,7 @@ function mapPhys(dt){const c=MP.car;if(MP.parking){const P=MP.parking;P.t+=dt;c.
   carSound(c.v);
   let ni=-1,nd=.7;MP.spots.forEach((p,i)=>{const d=Math.abs(p.s-c.s);if(d<nd){nd=d;ni=i;}});const slow=c.v<.3;const key=ni+'|'+slow;if(key!==MP.key){MP.key=key;MP.near=ni;MP.slow=slow;mapPark();}
   const sp=document.getElementById('gkmh');if(sp)sp.textContent=Math.round(c.v/1.3*130)+' km/h';}
-function mapUI(){ui.innerHTML=`<div class="gpanel slim gdash"><div class="gdtop"><svg class="gauge" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="gbez"/><g class="gtk"><line x1="15.4" y1="70.0" x2="21.4" y2="66.5"/><text x="27.5" y="66.0">0</text><line x1="10.6" y1="56.9" x2="14.5" y2="56.3"/><line x1="10.6" y1="43.1" x2="17.5" y2="44.3"/><text x="24.4" y="48.5">170</text><line x1="15.4" y1="30.0" x2="18.8" y2="32.0"/><line x1="24.3" y1="19.4" x2="28.8" y2="24.7"/><text x="33.3" y="33.1">330</text><line x1="36.3" y1="12.4" x2="37.7" y2="16.2"/><line x1="50.0" y1="10.0" x2="50.0" y2="17.0"/><text x="50.0" y="27.0">500</text><line x1="63.7" y1="12.4" x2="62.3" y2="16.2"/><line x1="75.7" y1="19.4" x2="71.2" y2="24.7"/><text x="66.7" y="33.1">670</text><line x1="84.6" y1="30.0" x2="81.2" y2="32.0"/><line x1="89.4" y1="43.1" x2="82.5" y2="44.3"/><text x="75.6" y="48.5">830</text><line x1="89.4" y1="56.9" x2="85.5" y2="56.3"/><line x1="84.6" y1="70.0" x2="78.6" y2="66.5"/><text x="72.5" y="66.0">1000</text></g><text x="50" y="72" class="gun">km/h</text><g id="gneedle" style="transform-origin:50px 50px;transform:rotate(-120deg)"><line x1="50" y1="50" x2="50" y2="14" class="gnd"/></g><circle cx="50" cy="50" r="4" class="ghub"/></svg><svg id="gwheel" class="gwheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="wr"/><circle cx="50" cy="50" r="12" class="wh"/><path d="M38 50 L12 46 M62 50 L88 46 M50 62 L50 92" class="ws"/><circle cx="50" cy="50" r="5" fill="#c9a24a"/></svg><div class="gdinfo"><b>🚗 Costa del Lazio</b><b id="gkmh">0 km/h</b></div></div>
+function mapUI(){ui.innerHTML=`<div class="gpanel slim gdash"><div class="gdtop"><svg class="gauge" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="gbez"/><g class="gtk"><line x1="15.4" y1="70.0" x2="21.4" y2="66.5"/><text x="27.5" y="66.0">0</text><line x1="10.6" y1="56.9" x2="14.5" y2="56.3"/><line x1="10.6" y1="43.1" x2="17.5" y2="44.3"/><text x="24.4" y="48.5">35</text><line x1="15.4" y1="30.0" x2="18.8" y2="32.0"/><line x1="24.3" y1="19.4" x2="28.8" y2="24.7"/><text x="33.3" y="33.1">65</text><line x1="36.3" y1="12.4" x2="37.7" y2="16.2"/><line x1="50.0" y1="10.0" x2="50.0" y2="17.0"/><text x="50.0" y="27.0">100</text><line x1="63.7" y1="12.4" x2="62.3" y2="16.2"/><line x1="75.7" y1="19.4" x2="71.2" y2="24.7"/><text x="66.7" y="33.1">135</text><line x1="84.6" y1="30.0" x2="81.2" y2="32.0"/><line x1="89.4" y1="43.1" x2="82.5" y2="44.3"/><text x="75.6" y="48.5">165</text><line x1="89.4" y1="56.9" x2="85.5" y2="56.3"/><line x1="84.6" y1="70.0" x2="78.6" y2="66.5"/><text x="72.5" y="66.0">200</text></g><text x="50" y="72" class="gun">km/h</text><g id="gneedle" style="transform-origin:50px 50px;transform:rotate(-120deg)"><line x1="50" y1="50" x2="50" y2="14" class="gnd"/></g><circle cx="50" cy="50" r="4" class="ghub"/></svg><svg id="gwheel" class="gwheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="wr"/><circle cx="50" cy="50" r="12" class="wh"/><path d="M38 50 L12 46 M62 50 L88 46 M50 62 L50 92" class="ws"/><circle cx="50" cy="50" r="5" fill="#c9a24a"/></svg><div class="gdinfo"><b>🚗 Costa del Lazio</b><b id="gkmh">0 km/h</b></div></div>
   <div id="gpark" class="gs" style="min-height:22px"></div>
   <div class="gdrive"><button class="gsig" id="gsigL" onclick="GAME.turnSig(-1)" aria-label="Freccia a sinistra"><svg viewBox="0 0 40 40"><path d="M6 20 L20 8 V15 H34 V25 H20 V32 Z"/></svg></button>
     <div class="gpedals"><button class="gped gpedB" id="gbrk" aria-label="Freno"><span>FRENO</span></button><button class="gped gpedA" id="gacc" aria-label="Acceleratore"><span>GAS</span></button></div>
@@ -1397,7 +1397,7 @@ function build3D(){SAT.cache.clear();SAT.any=false;
     g.position.set(gp[0],0,-gp[1]);g.rotation.y=Math.atan2(-sv[0],sv[1]);S.add(g);
     const lb=labelSprite(L.n,{fs:40,k:.024,col:'#ffe9a8',bg:'rgba(30,20,4,.72)'});lb.userData.n=L.n;lb.position.set(q[0],{tower:.06,lighthouse:.11,castle:.08,fort:.05,temple:.3,pier:.03,port:.04,dune:.04}[L.t],-q[1]);S.add(lb);}
   // auto: la mia (con le canne sul tetto) e il traffico
-  M3.car=makeCar3(0x1f9a8e,true);S.add(M3.car);M3.yaw=null;
+  M3.car=makeCar3(0x1f9a8e,true);S.add(M3.car);M3.yaw=null;M3.pp=null;M3.myaw=null;M3.hi=true;
   for(let k=0;k<70;k++){const c=makeCar3(pick([0xd94a3a,0xf2f2f2,0x2b62c9,0x333840,0xe0b33a,0x8a2be2,0x2e7d32]));S.add(c);M3.cars.push({o:c,s:Math.random()*MP.len,d:Math.random()<.5?1:-1,v:rnd(.013,.025)});}
   // minimappa
   const mm=document.createElement('canvas');mm.id='gmini';root.appendChild(mm);M3.mini=mm;
@@ -1410,8 +1410,8 @@ function mapPhys3(dt){const c=MP.car;
   if(c.ramp){const R=c.ramp,left=R.r.len-R.u,vmax=Math.min(.45,left*1.6+.04);if(c.acc)c.v+=dt*.12;else c.v-=dt*.03;if(c.brk)c.v-=dt*.3;if(c.v>vmax)c.v=Math.max(vmax,c.v-dt*Math.max(1.6,c.v*2));c.v=clamp(c.v,.03,8);R.u=Math.min(R.r.len,R.u+c.v*dt/36);
     if(R.u>=R.r.len-.002&&!R.done){R.done=1;c.v=0;motor(false);st.phase='parking';ui.innerHTML=`<div class="gpanel"><b>🅿️ Parcheggi a ${MP.spots[R.i].sp.name}</b><div class="gs">Prendi l'attrezzatura e scendi in spiaggia…</div></div>`;setTimeout(()=>{if(st.phase==='parking')G.arrive(R.i);},1500);}
     if(!R.done)carSound(c.v);kmh();return;}
-  // velocità reale: il tachimetro segna km/h veri e la strada scorre di conseguenza; tenendo premuto il gas si arriva fino a 1000 km/h
-  if(c.acc){c.hold=(c.hold||0)+dt;c.v+=dt*(Math.max(.04,.13-c.v*.05)+Math.max(0,c.hold-2.5)*.09);}else{c.hold=0;c.v-=dt*(.02+c.v*.015);}if(c.brk)c.v-=dt*(.3+c.v*.12);c.v=clamp(c.v,0,10);
+  // velocità reale: il tachimetro segna km/h veri e il tachimetro arriva a 200 km/h, ma tenendo premuto il gas l'auto continua ad accelerare fino a 3000 km/h
+  if(c.acc){c.hold=(c.hold||0)+dt;c.v+=dt*(Math.max(.04,.13-c.v*.05)+Math.max(0,c.hold-2.5)*.3);}else{c.hold=0;c.v-=dt*(.02+c.v*.015);}if(c.brk)c.v-=dt*(.7+c.v*.9);c.v=clamp(c.v,0,30);
   if(c.app){const A=c.app;A.u=Math.min(A.len,A.u+c.v*dt/36);carSound(c.v);kmh();
     const d=A.len-A.u;
     // all'incrocio con la litoranea: a destra o a sinistra? senza scelta l'auto si ferma all'incrocio
@@ -1433,7 +1433,7 @@ function mapPhys3(dt){const c=MP.car;
   const nearK=nd<Math.max(2,c.v*3),key=nx+'|'+nearK+'|'+MP.arm;if(key!==MP.key){MP.key=key;MP.nx=nx;exitUI(nx,nearK);}
   const e=document.getElementById('gexd');if(e&&nx>=0){const d=MP.arm!=null?(MP.spots[MP.arm].ramps[c.dir].rs-c.s)*c.dir:nd;e.textContent=d<1?Math.max(0,Math.round(d*20)*50)+' m':d.toFixed(1).replace('.',',')+' km';}
   kmh();}
-function kmh(){const sp=document.getElementById('gkmh');{const n=document.getElementById('gneedle');if(n)n.style.transform=`rotate(${-120+Math.min(1000,MP.car.v*100)/1000*240}deg)`;}if(sp){const k=Math.min(1000,Math.round(MP.car.v*100));sp.textContent=k+' km/h';sp.style.color=k>150?'#ffb547':'';}}
+function kmh(){const sp=document.getElementById('gkmh');{const n=document.getElementById('gneedle');if(n)n.style.transform=`rotate(${-120+Math.min(200,MP.car.v*100)/200*240}deg)`;}if(sp){const k=Math.min(200,Math.round(MP.car.v*100));sp.textContent=k+' km/h';sp.style.color=k>150?'#ffb547':'';}}
 function exitUI(nx,near){const e=document.getElementById('gpark');if(!e)return;
   if(nx<0){e.innerHTML='Fine della strada: fermati e inverti il senso.';return;}const n=MP.spots[nx].sp.name;
   if(MP.arm!=null)e.innerHTML=`<span style="color:#ffb547">⟹ Freccia inserita</span>: esci per <b>${MP.spots[MP.arm].sp.name}</b> tra <b id="gexd"></b>`;
@@ -1455,13 +1455,13 @@ G.turnSig=side=>{if(st.phase!=='map'||!MP.car||!side)return;{const w=document.ge
 if(!window.__lzArrows){window.__lzArrows=1;addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){window.GAME?.turnSig?.(e.key==='ArrowLeft'?-1:1);}});}
 G._mp=()=>({MP,M3});
 function draw3D(dt){const c=MP.car,P=carPose(),car=M3.car;M3.t+=dt;const t=M3.t;
-  const yaw=Math.atan2(P.hx,-P.hy);if(M3.yaw==null)M3.yaw=yaw;let dy=yaw-M3.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));M3.yaw+=dy*Math.min(1,dt*6);
+  let yaw=Math.atan2(P.hx,-P.hy);if(M3.pp){const mx=P.x-M3.pp.x,my=P.y-M3.pp.y;if(Math.hypot(mx,my)>.0004){M3.myaw=Math.atan2(mx,-my);M3.pp={x:P.x,y:P.y};}}else M3.pp={x:P.x,y:P.y};if(M3.myaw!=null&&c.v>.05){let d0=M3.myaw-yaw;d0=Math.atan2(Math.sin(d0),Math.cos(d0));if(Math.abs(d0)<1.2)yaw=M3.myaw;}if(M3.yaw==null)M3.yaw=yaw;let dy=yaw-M3.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));M3.yaw+=dy*Math.min(1,dt*6);
   car.position.set(P.x,0,-P.y);car.rotation.y=M3.yaw;car.userData.brake.color.set(c.brk?0xff2a2a:0x661111);
   const bl=(MP.arm!=null||c.ramp&&!c.ramp.done||c.app?.chosen)&&(t*2.2%1)<.5,side=(c.app?(c.app.chosen?c.app.dir===-c.app.left:1):c.ramp?c.ramp.r===MP.spots[c.ramp.i].ramps[1]:c.dir===1)?1:0;{const sL=document.getElementById('gsigL'),sR=document.getElementById('gsigR'),kL=bl&&side===0,kR=bl&&side===1;if(sL&&(sL._b!==kL||sR._b!==kR)){sL._b=kL;sR._b=kR;sL.classList.toggle('blink',kL);sR.classList.toggle('blink',kR);}}car.userData.blink.forEach((pr,k)=>pr.forEach(b=>b.visible=bl&&k===(side?0:1)));
   // telecamera dall'alto, un po' dietro
   // telecamera dietro l'auto, poco sopra il tetto: la strada scorre alla velocità vera (pizzica per allontanarti)
   const fx=Math.sin(M3.yaw),fz=Math.cos(M3.yaw),cam=M3.cam,Z=M3.zoom||1,TL=M3.tilt||1,co=Math.cos(M3.orb||0),si=Math.sin(M3.orb||0),back=M3.hi?(.22+Math.min(c.v,10)*.03)*Z:(.0105+Math.min(c.v,1.8)*.002)*Z,ox=-fx*back,oz=-fz*back,tp=new T.Vector3(P.x+ox*co-oz*si,M3.hi?(.45+Math.min(c.v,10)*.06)*Z*TL:Math.max(.0022,(.0032*Z+.0006)*TL),-P.y+ox*si+oz*co);
-  if(!M3.cp)M3.cp=tp.clone();M3.cp.lerp(tp,Math.min(1,dt*5));cam.position.copy(M3.cp);if(M3.hi)cam.lookAt(P.x+fx*.06,0,-P.y+fz*.06);else cam.lookAt(P.x+fx*.018,.0012,-P.y+fz*.018);car.scale.setScalar(.11);car.position.y=.00125;
+  if(!M3.cp)M3.cp=tp.clone();M3.cp.lerp(tp,Math.min(1,dt*5));cam.position.copy(M3.cp);if(M3.hi)cam.lookAt(P.x+fx*.06,0,-P.y+fz*.06);else cam.lookAt(P.x+fx*.018,.0012,-P.y+fz*.018);car.scale.setScalar(M3.hi?.11*Math.max(6,Z*5):.11);car.position.y=.00125;
   const la=.06+Math.min(c.v,10)*.03,lx=P.x+fx*la,ly=P.y-fz*la;satUpdate(lx,ly,!M3.hi&&(Z>2.5||c.v>3.5));M3.S.fog.near=(M3.hi?2.5:1.2)*Math.max(1,Z);M3.S.fog.far=(M3.hi?7:4.5)*Math.max(1,Z);
   M3.sun.position.set(P.x+M3.sunDir.x*3,M3.sunDir.y*3,-P.y+M3.sunDir.z*3);M3.sun.target.position.set(P.x,0,-P.y);
   M3.wn.offset.x+=dt*.02;M3.wn.offset.y+=dt*.013;
