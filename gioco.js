@@ -164,6 +164,8 @@ function loadChars(){if(CHARS)return CHARS;const B='https://cdn.jsdelivr.net/npm
   const per={};for(const [nm,sc] of Object.entries(models)){let hy=null;sc.traverse(o=>{if(o.isBone&&o.name==='mixamorigHips'&&hy==null)hy=o.position.y;});per[nm]={};
     const ref=clips.idle?.tracks.find(t=>/Hips\.position$/.test(t.name))?.values[1]||1;for(const k in clips){const c=clips[k].clone(),t=c.tracks.find(t=>/Hips\.position$/.test(t.name));if(t&&hy){const r0=hy/ref;t.values=Float32Array.from(t.values,v=>v*r0);}if(nm==='boss')bossArms(c);per[nm][k]=c;}}
   return {clips:per,models,names:Object.keys(models)};})().catch(e=>{console.warn('personaggi',e);return null;});return CHARS;}
+// adesivo col logo di un marchio (img/logo), largo w metri, proporzioni dell'immagine
+function logoDecal(f,w){const m=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({toneMapped:false,side:T.FrontSide}));m.material.map=new T.TextureLoader().load(GBASE+'img/logo/'+f+'.jpg',tx=>{m.scale.y=tx.image.height/tx.image.width;});m.material.map.encoding=T.sRGBEncoding;return m;}
 // il Boss è largo: le braccia dei clip finirebbero dentro la pancia, le apro di ~30°
 function bossArms(c){const Z=new T.Vector3(0,0,1),O={Left:new T.Quaternion().setFromAxisAngle(Z,-.5),Right:new T.Quaternion().setFromAxisAngle(Z,.5)},q=new T.Quaternion();c.tracks.forEach(t=>{const m=t.name.match(/^mixamorig(Left|Right)Arm\.quaternion$/);if(m){t.values=Float32Array.from(t.values);for(let i=0;i<t.values.length;i+=4){q.fromArray(t.values,i).multiply(O[m[1]]);q.toArray(t.values,i);}}});}
 // modelli fermi (cani, auto, aereo): caricati una volta, poi clonati e scalati a una misura in metri
@@ -578,7 +580,7 @@ buildBeachLife();buildBoats();if(GFX()==='alta'){loadHDRI();addGlare();}buildPla
   tube(V(-.2,.55,-.17),V(.2,.55,-.17));tube(V(-.2,.55,.17),V(.2,.55,.17));tube(V(-.2,.55,-.17),V(-.2,.55,.17));tube(V(.2,.55,-.17),V(.2,.55,.17));
   const seat=new T.Mesh(new T.BoxGeometry(.4,.025,.34),tela);seat.position.y=.56;ch.add(seat);
   tube(V(-.2,.55,.17),V(-.21,.95,.26));tube(V(.2,.55,.17),V(.21,.95,.26));tube(V(-.21,.95,.26),V(.21,.95,.26));
-  const back=new T.Mesh(new T.BoxGeometry(.4,.34,.02),tela);back.position.set(0,.77,.215);back.rotation.x=-.22;ch.add(back);
+  const back=new T.Mesh(new T.BoxGeometry(.4,.34,.02),tela);back.position.set(0,.77,.215);back.rotation.x=-.22;ch.add(back);for(const sd of[1,-1]){const L=logoDecal('daiwa',.3);L.position.set(0,0,sd*.0115);if(sd<0)L.rotation.y=Math.PI;back.add(L);}
   for(const sx of[-1,1]){tube(V(sx*.22,.75,-.15),V(sx*.22,.75,.2),.014);tube(V(sx*.22,.75,-.15),V(sx*.2,.55,-.15));const pad=new T.Mesh(new T.BoxGeometry(.05,.02,.3),MAT.boot);pad.position.set(sx*.22,.765,.03);ch.add(pad);}
   const rh=new T.Mesh(new T.CylinderGeometry(.025,.02,.22,10,1,true),MAT.chairF);rh.position.set(.27,.68,-.05);rh.rotation.x=-.5;ch.add(rh);// porta-canna laterale
   CHAIRHIT=new T.Mesh(new T.BoxGeometry(1.6,1.6,1.4),new T.MeshBasicMaterial({visible:false}));CHAIRHIT.position.set(CHAIR.x+.3,CHAIR.z*.035+.7,CHAIR.z);scene.add(CHAIRHIT);
@@ -591,7 +593,7 @@ buildBeachLife();buildBoats();if(GFX()==='alta'){loadHDRI();addGlare();}buildPla
   for(let i=0;i<6;i++)for(let j=0;j<2;j++){const sep=new T.Mesh(new T.BoxGeometry(.004,.03,.22),bl);sep.position.set(-.22+i*.088,.215,0);box.add(sep);
     const it=new T.Mesh(i%3?new T.SphereGeometry(.012,6,6):new T.ConeGeometry(.01,.03,6),new T.MeshStandardMaterial({color:['#d9b24a','#c0392b','#9aa3ad','#2f6fb5','#e07a2f','#5ee08a'][(i+j)%6],metalness:.5,roughness:.4}));
     it.position.set(-.18+i*.088,.218,j?.05:-.05);box.add(it);}
-  const lid=new T.Group();lid.position.set(0,.2,.13);box.add(lid);const lm=new T.Mesh(new T.BoxGeometry(.46,.04,.26),bl);lm.position.set(0,.02,-.13);lid.add(lm);lid.rotation.x=1.9;
+  const lid=new T.Group();lid.position.set(0,.2,.13);box.add(lid);const lm=new T.Mesh(new T.BoxGeometry(.46,.04,.26),bl);lm.position.set(0,.02,-.13);lid.add(lm);lid.rotation.x=1.9;for(const sd of[1,-1]){const L=logoDecal('maver',.3);L.position.set(0,.1,sd*.131);if(sd<0)L.rotation.y=Math.PI;box.add(L);}
   const hdl=new T.Mesh(new T.TorusGeometry(.06,.01,6,12,Math.PI),new T.MeshStandardMaterial({color:'#222'}));hdl.position.set(0,.04,-.13);lid.add(hdl);
   if(!st.gear.bought?.box){box.clear();const bm=new T.MeshStandardMaterial({color:'#eef2f4',roughness:.35,transparent:true,opacity:.78,side:T.DoubleSide}),bg=new T.SphereGeometry(.13,14,10);const P=bg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i);P.setY(i,Math.max(-.02,y)*.9+Math.sin(P.getX(i)*40)*.008);P.setX(i,P.getX(i)*(1.2+Math.sin(P.getZ(i)*30)*.05));}bg.computeVertexNormals();
     const bag=new T.Mesh(bg,bm);bag.position.y=.02;box.add(bag);for(const [x,c] of [[-.05,'#c0392b'],[.03,'#d9b24a'],[.07,'#2f6fb5']]){const it=new T.Mesh(new T.BoxGeometry(.04,.02,.03),new T.MeshStandardMaterial({color:c}));it.position.set(x,.03,0);box.add(it);}
@@ -701,7 +703,7 @@ const Y0=()=>CHAIR.z*.035;let CAMPX=[];function styleCamp(){setTimeout(()=>{CAMP
   const Y=CHAIR.z*.035,M=(cl,o={})=>new T.MeshStandardMaterial({color:cl,roughness:.8,...o});
   if(c==='chairArm'){for(const sx of[-1,1]){const a=new T.Mesh(new T.BoxGeometry(.09,.1,.36),M('#5a1810'));a.position.set(CHAIR.x+sx*.24,Y+.78,CHAIR.z+.02);add(a);}const cup=new T.Mesh(new T.CylinderGeometry(.04,.035,.09,10,1,true),M('#2b2f36'));cup.position.set(CHAIR.x-.32,Y+.8,CHAIR.z-.1);add(cup);}
   if(g.shelter==='umbrella'){const u=new T.Group(),pole=new T.Mesh(new T.CylinderGeometry(.02,.02,2.3,8),M('#c0c4c8',{metalness:.7}));pole.position.y=1.15;u.add(pole);const can=new T.Mesh(new T.ConeGeometry(1.25,.5,16,1,true),umbMat('#2f6fb5',1));can.position.y=2.2;u.add(can);
-    const sk=new T.Mesh(new T.CylinderGeometry(1.25,1.25,.9,14,1,true,-Math.PI*.45,Math.PI*.9),umbMat('#24548a',0));sk.position.y=1.5;u.add(sk);u.position.set(CHAIR.x+.2,Y,CHAIR.z+.4);u.rotation.z=-.08;add(u);}
+    const sk=new T.Mesh(new T.CylinderGeometry(1.25,1.25,.9,14,1,true,-Math.PI*.45,Math.PI*.9),umbMat('#24548a',0));sk.position.y=1.5;u.add(sk);{const L=logoDecal('colmic',.8);L.position.set(0,1.5,1.262);u.add(L);const L2=logoDecal('colmic',.55);L2.position.set(0,2.23,.64);L2.rotation.x=-1.19;u.add(L2);}u.position.set(CHAIR.x+.2,Y,CHAIR.z+.4);u.rotation.z=-.08;add(u);}
   if(g.shelter==='bivvy'){const b=new T.Mesh(new T.SphereGeometry(1.2,20,10,Math.PI*.05,Math.PI*.9,0,Math.PI/2),new T.MeshStandardMaterial({color:'#3a4a2a',side:T.DoubleSide,roughness:.9}));b.scale.set(1.15,.95,1);b.position.set(CHAIR.x,Y,CHAIR.z+1.35);b.rotation.y=Math.PI;add(b);}
   if(g.bought?.windbreak){for(let k=0;k<4;k++){const pnl=new T.Mesh(new T.PlaneGeometry(.9,1),new T.MeshStandardMaterial({color:['#c0392b','#e8e2d0'][k%2],side:T.DoubleSide,roughness:.9}));pnl.position.set(CHAIR.x-1.6+k*.85,Y+.5,CHAIR.z+1.4+Math.sin(k)*.1);add(pnl);}}
   if(g.bought?.bagRod){// fodero porta canne tipo Trabucco: piatto, grigio scuro con bordi gialli fluo, rigonfio per i mulinelli, scritta e tracolla
