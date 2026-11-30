@@ -17,7 +17,6 @@ const SPOTS=[
   {id:'focene',name:'Focene',lat:41.8155,lon:12.2107,face:235,sand:'#a69172',dune:.4,veg:.5,huts:1,npcs:2},
   {id:'fiumicino',name:'Fiumicino · Isola Sacra',lat:41.7545,lon:12.2303,face:230,sand:'#9e896c',dune:.2,veg:.3,huts:1,npcs:3,fishK:{'Spigola':1.3,'Serra':1.3,'Granchio blu':1.4}},
   {id:'ostia',name:'Ostia',lat:41.73,lon:12.278,face:220,sand:'#bda780',dune:.12,veg:.2,huts:1,pier:1,city:1,npcs:4},
-  {id:'castelfusano',name:'Castel Fusano',lat:41.713,lon:12.316,face:222,sand:'#cdb488',dune:.6,veg:.8,pines:1,huts:1,npcs:3},
   {id:'castelporziano',name:'Castel Porziano',lat:41.6797,lon:12.3786,face:225,sand:'#d6b98a',dune:1,veg:1,pines:1,npcs:4},
   {id:'cancello7',name:'Cancello 7 · Castel Porziano',lat:41.6753,lon:12.3915,face:225,sand:'#d6b98a',dune:1,veg:1,npcs:3},
   {id:'darzagaia',name:'Dar Zagaia',lat:41.665113,lon:12.404945,face:225,sand:'#d6b98a',dune:.9,veg:1,huts:1,npcs:3},
@@ -1104,7 +1103,7 @@ async function startMap(){st.phase='map';
   for(let it=0;it<3;it++){const P=road;road=sm(unloop(P.map((q,i)=>inland(q,lnorm(P,i)))),it<2?4:1);}road=unloop(road.map((q,i)=>inland(q,lnorm(road,i))));
   const cum=[0];for(let i=1;i<road.length;i++)cum.push(cum[i-1]+Math.hypot(road[i][0]-road[i-1][0],road[i][1]-road[i-1][1]));
   Object.assign(MP,{segs,coast:cs,road,cum,len:cum[cum.length-1],sn,towns:(C.T||[]).filter(t=>t[1]>41.12&&t[1]<42.42&&t[2]>11.45&&t[2]<13.78&&!/Diocese|bishopric|Archidiocese/i.test(t[0]))});
-  MP.spots=SPOTS.filter(sp=>sp.id!=='castelfusano').map(sp=>{const q=PJ(sp.lat,sp.lon);let bi=0,bd=1e9;road.forEach((r,i)=>{const d=Math.hypot(r[0]-q[0],r[1]-q[1]);if(d<bd){bd=d;bi=i;}});return {sp,q,s:cum[bi]};});
+  MP.spots=SPOTS.map(sp=>{const q=PJ(sp.lat,sp.lon);let bi=0,bd=1e9;road.forEach((r,i)=>{const d=Math.hypot(r[0]-q[0],r[1]-q[1]);if(d<bd){bd=d;bi=i;}});return {sp,q,s:cum[bi]};});
   const last=LSG('spot','castelporziano'),ls=MP.spots.find(x=>x.sp.id===last)||MP.spots.find(x=>x.sp.id==='castelporziano');
   MP.car={s:Math.max(0,ls.s-4),v:0,dir:1,acc:0,brk:0,ramp:null};MP.near=-1;MP.parking=null;MP.arm=null;MP.key='';MP.land=landTex();
   // grafica 3D se possibile, altrimenti la mappa disegnata
@@ -1302,15 +1301,11 @@ async function approachRoute(pos){const q=PJ(pos.lat,pos.lon),nr=nearRoad(q),dis
   // si segue la strada vera (es. via Cristoforo Colombo) fino al lungomare; solo negli ultimi metri si raccorda alla litoranea e lì c'è l'incrocio (destra/sinistra)
   let J=nr;for(let k=0;k<pts.length;k++){const n2=nearRoad(pts[k]);if(Math.hypot(pts[k][0]-n2.t.x,pts[k][1]-n2.t.y)<.12){const a=pts[k];pts=pts.slice(0,k+1);J=n2;const L=Math.hypot(J.t.x-a[0],J.t.y-a[1]),m=Math.max(1,Math.ceil(L/.1));for(let i=1;i<m;i++)pts.push([lerp(a[0],J.t.x,i/m),lerp(a[1],J.t.y,i/m)]);break;}}
   pts.push([J.t.x,J.t.y]);
-  // rotatoria vera (OpenStreetMap) vicino all'arrivo, se c'è; altrimenti una rotatoria all'incrocio con la litoranea
-  let RR=.022,JC=[J.t.x,J.t.y];
-  try{const ac=new AbortController();setTimeout(()=>ac.abort(),7000);const e=pts[Math.max(0,pts.length-2)],la=e[1]/KY+LAT0,lo=e[0]/KX+LON0;
-    const j=await (await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(`[out:json][timeout:8];way(around:900,${la.toFixed(5)},${lo.toFixed(5)})[junction=roundabout];out geom;`),signal:ac.signal})).json();
-    let best=null;for(const w of j.elements||[]){const g=(w.geometry||[]).map(n=>PJ(n.lat,n.lon));if(g.length<4)continue;const cx=g.reduce((a,p)=>a+p[0],0)/g.length,cy=g.reduce((a,p)=>a+p[1],0)/g.length,r=g.reduce((a,p)=>a+Math.hypot(p[0]-cx,p[1]-cy),0)/g.length;if(r<.008||r>.09)continue;
-      let dmin=1e9,ki=-1;for(let k=0;k<pts.length;k++){const d=Math.hypot(pts[k][0]-cx,pts[k][1]-cy);if(d<dmin){dmin=d;ki=k;}}if(dmin<r+.04&&(!best||ki>best.ki))best={cx,cy,r,ki};}
-    if(best){JC=[best.cx,best.cy];RR=Math.max(.014,best.r);let k=0;while(k<pts.length&&Math.hypot(pts[k][0]-JC[0],pts[k][1]-JC[1])>RR+.003)k++;pts=pts.slice(0,Math.max(2,k+1));}}catch(e){}while(pts.length>2&&Math.hypot(pts[pts.length-2][0]-JC[0],pts[pts.length-2][1]-JC[1])<RR)pts.pop();if(Math.hypot(pts[pts.length-1][0]-JC[0],pts[pts.length-1][1]-JC[1])>RR*1.5)pts.push([...JC]);{const a=pts[pts.length-2],dx=JC[0]-a[0],dy=JC[1]-a[1],L=Math.hypot(dx,dy)||1;pts[pts.length-1]=[JC[0]-dx/L*RR,JC[1]-dy/L*RR];}
+  // incrocio a T: l'ultimo tratto (60 m) entra dritto e perpendicolare nella litoranea
+  {const h=roadDir(J.s),nx=-h[1],ny=h[0],a=pts[Math.max(0,pts.length-2)],sd=Math.sign((a[0]-J.t.x)*nx+(a[1]-J.t.y)*ny)||1,P1=[J.t.x+nx*sd*.06,J.t.y+ny*sd*.06];
+    while(pts.length>2){const p=pts[pts.length-2];if(Math.hypot(p[0]-J.t.x,p[1]-J.t.y)<.09)pts.splice(pts.length-2,1);else break;}pts.splice(pts.length-1,0,P1);}
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  return {s:J.s,app:{pts,cum,len:cum[cum.length-1],JC,RR}};}
+  return {s:J.s,app:{pts,cum,len:cum[cum.length-1]}};}
 // immagini satellitari (le stesse della mappa degli spot) caricate a tessere attorno all'auto
 const SAT={cache:new Map(),any:false};
 function satLoad(z,x,y,k){const o={m:null,ok:false,t:M3.t};SAT.cache.set(k,o);
@@ -1445,7 +1440,7 @@ function mapPhys3(dt){const c=MP.car;
       else{if(A.s2!=null)c.s=A.s2;c.dir=A.dir;}c.app=null;MP.key='';return;}
     const e=document.getElementById('gpark');if(e){const near=d<2.5&&!A.chosen,key='app'+near+A.chosen;
       if(MP.key!==key){MP.key=key;if(near){if(A.left==null){const P=A.pts,n=P.length,hx=P[n-1][0]-P[Math.max(0,n-4)][0],hy=P[n-1][1]-P[Math.max(0,n-4)][1],t=roadAt(c.s);A.left=hx*t.ty-hy*t.tx>0?1:-1;}
-          const sx=d2=>d2===1?'Latina':'Civitavecchia',spn='';e.innerHTML=`<div style="margin-bottom:6px">🛣️ Rotatoria tra <b id="gexd"></b>: dove vai?</div><div class="grow" style="margin:0"><button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${A.left})">⬅ ${sx(A.left)}</button>${spn?`<button class="gb" style="flex:1;margin:0" onclick="GAME.appStraight()">⬆ ${spn}</button>`:''}<button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${-A.left})">${sx(-A.left)} ➡</button></div>`;}
+          const sx=d2=>d2===1?'Latina':'Civitavecchia',spn='';e.innerHTML=`<div style="margin-bottom:6px">🛣️ Incrocio con la litoranea tra <b id="gexd"></b>: dove vai?</div><div class="grow" style="margin:0"><button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${A.left})">⬅ ${sx(A.left)}</button>${spn?`<button class="gb" style="flex:1;margin:0" onclick="GAME.appStraight()">⬆ ${spn}</button>`:''}<button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${-A.left})">${sx(-A.left)} ➡</button></div>`;}
         else e.innerHTML=A.chosen?`${A.dir===1?'⬇ Verso sud':'⬆ Verso nord'}: all'incrocio giri tra <b id="gexd"></b>`:`🧭 Verso la costa: <b id="gexd"></b> · tieni premuto ⬆ per andare più veloce`;}
       const x=document.getElementById('gexd');if(x)x.textContent=d<1?Math.round(d*20)*50+' m':d.toFixed(1).replace('.',',')+' km';}
     return;}
