@@ -1858,7 +1858,7 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
     
     // abbigliamento vero: capi sagomati e imbottiti su grucce, tessuti fotografici (Poly Haven), cappelli, stivali e guanti sul banco
     {const FAB=(cl,t='hessian_230',r=5,n=1.3,ro=.92)=>texMat(new T.MeshStandardMaterial({color:cl,roughness:ro}),t,[r,r],{diff:false,n}),NEO=cl=>FAB(cl,'fabric_leather_02',7,.7,.5),DEN=()=>texMat(new T.MeshStandardMaterial({color:'#fff',roughness:.9}),'denim_fabric',[3,3],{k:1});
-      const ex=(pts,d,mat,g,y=0,z=0)=>{const sh=new T.Shape();pts.forEach(([x,yy],i)=>i?sh.lineTo(x,yy):sh.moveTo(x,yy));const ge=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:d*.6,bevelSize:.018,bevelSegments:3,curveSegments:3});ge.translate(0,y,z-d/2);const m=new T.Mesh(ge,mat);m.castShadow=true;g.add(m);return m;};
+      const ex=(pts,d,mat,g,y=0,z=0)=>{const sh=new T.Shape();pts.forEach(([x,yy],i)=>i?sh.lineTo(x,yy):sh.moveTo(x,yy));const ge=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:d*.5,bevelSize:Math.min(.012,d*.45),bevelSegments:3,curveSegments:3});ge.translate(0,y,z-d/2);const m=new T.Mesh(ge,mat);m.castShadow=true;g.add(m);return m;};
       const mir=h=>h.concat(h.slice().reverse().map(([x,y])=>[-x,y]));
       const P={tee:mir([[-.09,0],[-.25,-.05],[-.34,-.2],[-.27,-.26],[-.2,-.18],[-.2,-.64]]),
         ls:mir([[-.09,0],[-.24,-.04],[-.31,-.16],[-.34,-.64],[-.25,-.65],[-.22,-.27],[-.21,-.68]]),
@@ -1866,19 +1866,25 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
         muta:mir([[-.07,0],[-.2,-.05],[-.37,-.62],[-.3,-.65],[-.19,-.24],[-.18,-.62],[-.17,-1.28],[-.03,-1.28],[0,-.74]])};
       const hanger=g=>{const h=new T.Mesh(new T.TorusGeometry(.035,.005,5,10,Math.PI*1.4),met);h.position.y=.045;g.add(h);box(.36,.012,.012,met,0,0,0,g);};
       const zip=(g,y0,y1,z)=>box(.012,y0-y1,.004,M('#c8ccd0',{metalness:.8,roughness:.3}),0,(y0+y1)/2,z,g);
+      // stivale di gomma: gambale tornito con bordo, piede e tacco arrotondati, suola sagomata (niente tavoletta)
+      const BOOT=cl=>{const b=new T.Group(),bm=texMat(M(cl,{roughness:.45}),'fabric_leather_02',[3,3],{diff:false,n:.35}),so=M('#1a1a1a',{roughness:.9});
+        const pr=[[.052,.03],[.058,.09],[.06,.2],[.061,.3],[.066,.39],[.069,.42]].map(([r,y])=>new T.Vector2(r,y));const sh=new T.Mesh(new T.LatheGeometry(pr,18),bm);sh.material.side=T.DoubleSide;b.add(sh);
+        const rim=new T.Mesh(new T.TorusGeometry(.068,.006,6,18),M('#d9b24a',{roughness:.5}));rim.rotation.x=Math.PI/2;rim.position.y=.415;b.add(rim);
+        const ft=new T.Mesh(new T.SphereGeometry(1,16,10),bm);ft.scale.set(.058,.05,.12);ft.position.set(0,.05,.055);b.add(ft);const hl=new T.Mesh(new T.SphereGeometry(1,14,8),bm);hl.scale.set(.054,.06,.06);hl.position.set(0,.055,-.01);b.add(hl);
+        const sl=new T.Mesh(new T.CylinderGeometry(1,1,.016,20),so);sl.scale.set(.06,1,.135);sl.position.set(0,.008,.045);b.add(sl);return b;};
       const CAPO={
-        tee:(cl,i)=>{const g=new T.Group();ex(P.tee,.03,FAB(cl,'hessian_230',8,.8),g);const pr=logoDecal(['tubertini','colmic','maver','trabucco','shimano'][i%5],.2);pr.position.set(0,-.27,.04);g.add(pr);return g;},
-        maglia:(cl,i)=>{const g=new T.Group();ex(P.ls,.045,FAB(cl,'hessian_230',9,1.6),g);for(const y of[-.08,-.55])box(.4,.025,.005,M(cl),0,y-.08,.055,g);return g;},
-        giubbotto:(cl,i)=>{const g=new T.Group();ex(P.ls,.09,FAB(cl,'fabric_leather_02',5,1,.6),g,0,0);for(let k=0;k<6;k++)box(.42,.008,.006,M('#111',{roughness:.6}),0,-.12-k*.1,.1,g);zip(g,-.02,-.68,.104);
-          for(const sx of[-1,1])box(.12,.1,.01,M(cl),sx*.11,-.5,.104,g);const hd=new T.Mesh(new T.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI/2),FAB(cl,'fabric_leather_02',5,1,.6));hd.scale.set(1,.7,.6);hd.rotation.x=-Math.PI/2;hd.position.set(0,-.05,-.08);g.add(hd);
-          const L=logoDecal(i%2?'tubertini':'caperlan',.13);L.position.set(-.1,-.2,.106);g.add(L);return g;},
-        scafandro:(cl,i)=>{const g=new T.Group();ex(P.wad,.11,NEO(cl),g,-.06);for(const sx of[-1,1]){box(.035,.08,.01,M('#16191d'),sx*.12,-.02,.06,g);const st=box(.13,.24,.26,M('#16191d',{roughness:.6}),sx*.11,-1.26,.06,g);box(.13,.04,.32,M('#111',{roughness:.9}),sx*.11,-1.37,.09,g);}
-          box(.2,.16,.01,M('#1d2023'),0,-.24,.12,g);const L=logoDecal('tubertini',.16);L.position.set(0,-.24,.13);g.add(L);return g;},
-        muta:(cl,i)=>{const g=new T.Group();ex(P.muta,.07,NEO('#16191d'),g);for(const sx of[-1,1])box(.05,.7,.006,M(cl,{roughness:.5}),sx*.16,-.5,.075,g);box(.36,.08,.006,M(cl,{roughness:.5}),0,-.12,.075,g);zip(g,-.02,-.4,-.075);return g;}};
+        tee:(cl,i)=>{const g=new T.Group();ex(P.tee,.008,FAB(cl,'hessian_230',8,.8),g);const pr=logoDecal(['tubertini','colmic','maver','trabucco','shimano'][i%5],.2);pr.position.set(0,-.27,.012);g.add(pr);return g;},
+        maglia:(cl,i)=>{const g=new T.Group();ex(P.ls,.012,FAB(cl,'hessian_230',9,1.6),g);for(const y of[-.08,-.55])box(.4,.02,.004,M(cl),0,y-.08,.012,g);return g;},
+        giubbotto:(cl,i)=>{const g=new T.Group();ex(P.ls,.04,FAB(cl,'fabric_leather_02',5,1,.6),g,0,0);for(let k=0;k<6;k++)box(.42,.006,.004,M('#111',{roughness:.6}),0,-.12-k*.1,.042,g);zip(g,-.02,-.68,.044);
+          for(const sx of[-1,1])box(.12,.1,.006,M(cl),sx*.11,-.5,.043,g);const hd=new T.Mesh(new T.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI/2),FAB(cl,'fabric_leather_02',5,1,.6));hd.scale.set(1,.7,.6);hd.rotation.x=-Math.PI/2;hd.position.set(0,-.05,-.08);g.add(hd);
+          const L=logoDecal(i%2?'tubertini':'caperlan',.13);L.position.set(-.1,-.2,.046);g.add(L);return g;},
+        scafandro:(cl,i)=>{const g=new T.Group();ex(P.wad,.05,NEO(cl),g);for(const sx of[-1,1]){box(.03,.16,.006,M('#16191d'),sx*.12,.05,0,g);box(.045,.035,.012,M('#c0c4c8',{metalness:.8,roughness:.3}),sx*.12,-.03,.03,g);const b=BOOT(cl);b.position.set(sx*.11,-1.46,0);g.add(b);}
+          box(.2,.16,.006,M('#1d2023'),0,-.24,.032,g);const L=logoDecal('tubertini',.16);L.position.set(0,-.24,.036);g.add(L);return g;},
+        muta:(cl,i)=>{const g=new T.Group();ex(P.muta,.025,NEO('#16191d'),g);for(const sx of[-1,1])box(.05,.7,.004,M(cl,{roughness:.5}),sx*.16,-.5,.026,g);box(.36,.08,.004,M(cl,{roughness:.5}),0,-.12,.026,g);zip(g,-.02,-.4,-.027);return g;}};
       const rack=(x,z,ry,items,w=1.6)=>{const rk=new T.Group();box(w,.03,.03,met,0,1.78,0,rk);for(const xx of[-w/2+.02,w/2-.02]){box(.03,1.78,.03,met,xx,.89,0,rk);box(.5,.03,.05,met,xx,.015,0,rk);}
         items.forEach(([t,cl],i)=>{const g=CAPO[t](cl,i);hanger(g);g.position.set(-w/2+.2+i*(w-.4)/Math.max(1,items.length-1),1.72,0);g.rotation.y=i===items.length-1?.15:1.15;rk.add(g);});rk.position.set(x,0,z);rk.rotation.y=ry;scene.add(rk);};
       rack(-4.2,-.2,1.2,[['giubbotto','#2f5544'],['giubbotto','#b8352a'],['giubbotto','#e67e22'],['scafandro','#2f5544'],['scafandro','#16191d']]);
-      rack(-2.2,.3,.2,[['tee','#e8e6e0'],['tee','#2f6fb5'],['tee','#e67e22'],['maglia','#2f5544'],['maglia','#1d3557']]);
+      rack(-2.2,.3,.2,[['tee','#e8e6e0'],['tee','#2f6fb5'],['tee','#e67e22'],['maglia','#2f5544'],['scafandro','#2f5544']]);
       rack(-3.2,-1.2,.4,[['muta','#2f6fb5'],['muta','#2b2f36'],['giubbotto','#1d3557']],1.4);
       // banco con cappelli, stivali e guanti
       const tb=new T.Group();box(.8,.04,.5,texMat(M('#a77b4f'),'wood_planks',[1,1]),0,.78,0,tb);for(const sx of[-1,1])for(const sz of[-1,1])box(.04,.78,.04,met,sx*.36,.39,sz*.22,tb);
@@ -1889,7 +1895,7 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
       const glove=(x,cl,f)=>{const g=new T.Group();const pts=[[-.045,0],[-.05,.09],[-.075,.12],[-.08,.15],[-.06,.15],[-.04,.12],[-.04,.2],[-.025,.2],[-.02,.12],[-.015,.215],[.0,.215],[.005,.12],[.01,.21],[.025,.21],[.025,.12],[.03,.19],[.045,.19],[.045,.08],[.04,0]];ex(pts,.012,NEO(cl),g);if(f)g.scale.x=-1;g.rotation.x=-Math.PI/2;g.position.set(x,.81,.12);tb.add(g);};
       glove(-.28,'#16191d');glove(-.16,'#16191d',1);glove(-.02,'#e67e22');
       tb.position.set(-3.4,0,.95);tb.rotation.y=.5;scene.add(tb);
-      for(const [x,cl] of [[-3.55,'#3a5a2a'],[-3.32,'#3a5a2a'],[-2.95,'#16191d'],[-2.73,'#16191d']]){const b=new T.Group(),bm=texMat(M(cl,{roughness:.45}),'fabric_leather_02',[3,3],{diff:false,n:.4});const sh=new T.Mesh(new T.CylinderGeometry(.065,.06,.36,14),bm);sh.position.y=.22;b.add(sh);const ft=new T.Mesh(new T.SphereGeometry(.07,12,8),bm);ft.scale.set(.85,.55,1.7);ft.position.set(0,.05,.06);b.add(ft);box(.11,.02,.26,M('#111'),0,.01,.05,b);b.position.set(x,0,-.6);b.rotation.y=.4;scene.add(b);}}
+      for(const [x,cl] of [[-3.55,'#3a5a2a'],[-3.36,'#3a5a2a'],[-2.95,'#16191d'],[-2.76,'#16191d']]){const b=BOOT(cl);b.position.set(x,0,-.6);b.rotation.y=.4;scene.add(b);}}
     lab('ABBIGLIAMENTO',-4.88,2.4,-.55,Math.PI/2);
     // borse e zaini appesi a un pannello forato
     box(.04,1.3,1.8,M('#c9b79a'),-4.93,1.25,-.9);['#3d434b','#5a3a2a','#2f6fb5','#4b5a36','#2b2f36','#7a2a2a'].forEach((cl,i)=>{box(.18,.32,.42,M(cl),-4.8,1.55-(i>>1)*.45+.2,-1.45+(i%2)*.55+((i>>1)%2)*.2);});
