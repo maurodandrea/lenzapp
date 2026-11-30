@@ -1461,7 +1461,7 @@ function draw3D(dt){const c=MP.car,P=carPose(),car=M3.car;M3.t+=dt;const t=M3.t;
   // telecamera dall'alto, un po' dietro
   // telecamera dietro l'auto, poco sopra il tetto: la strada scorre alla velocità vera (pizzica per allontanarti)
   const fx=Math.sin(M3.yaw),fz=Math.cos(M3.yaw),cam=M3.cam,Z=M3.zoom||1,TL=M3.tilt||1,co=Math.cos(M3.orb||0),si=Math.sin(M3.orb||0),back=M3.hi?(.22+Math.min(c.v,10)*.03)*Z:(.0105+Math.min(c.v,1.8)*.002)*Z,ox=-fx*back,oz=-fz*back,tp=new T.Vector3(P.x+ox*co-oz*si,M3.hi?(.45+Math.min(c.v,10)*.06)*Z*TL:Math.max(.0022,(.0032*Z+.0006)*TL),-P.y+ox*si+oz*co);
-  if(!M3.cp)M3.cp=tp.clone();M3.cp.lerp(tp,Math.min(1,dt*5));cam.position.copy(M3.cp);if(M3.hi)cam.lookAt(P.x+fx*.06,0,-P.y+fz*.06);else cam.lookAt(P.x+fx*.018,.0012,-P.y+fz*.018);car.scale.setScalar(M3.hi?.11*Math.max(6,Z*5):.11);car.position.y=.00125;
+  if(!M3.cp)M3.cp=tp.clone();M3.cp.lerp(tp,Math.min(1,dt*5));cam.position.copy(M3.cp);if(M3.hi)cam.lookAt(P.x+fx*.06,0,-P.y+fz*.06);else cam.lookAt(P.x+fx*.018,.0012,-P.y+fz*.018);car.scale.setScalar(M3.hi?.11*Math.max(2.5,Z*2.5):.11);car.position.y=.00125;
   const la=.06+Math.min(c.v,10)*.03,lx=P.x+fx*la,ly=P.y-fz*la;satUpdate(lx,ly,!M3.hi&&(Z>2.5||c.v>3.5));M3.S.fog.near=(M3.hi?2.5:1.2)*Math.max(1,Z);M3.S.fog.far=(M3.hi?7:4.5)*Math.max(1,Z);
   M3.sun.position.set(P.x+M3.sunDir.x*3,M3.sunDir.y*3,-P.y+M3.sunDir.z*3);M3.sun.target.position.set(P.x,0,-P.y);
   M3.wn.offset.x+=dt*.02;M3.wn.offset.y+=dt*.013;
