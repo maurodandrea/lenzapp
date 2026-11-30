@@ -1298,8 +1298,13 @@ async function approachRoute(pos){const q=PJ(pos.lat,pos.lon),nr=nearRoad(q),dis
   // si segue la strada vera (es. via Cristoforo Colombo) fino al lungomare; solo negli ultimi metri si raccorda alla litoranea e lì c'è l'incrocio (destra/sinistra)
   let J=nr;for(let k=0;k<pts.length;k++){const n2=nearRoad(pts[k]);if(Math.hypot(pts[k][0]-n2.t.x,pts[k][1]-n2.t.y)<.12){const a=pts[k];pts=pts.slice(0,k+1);J=n2;const L=Math.hypot(J.t.x-a[0],J.t.y-a[1]),m=Math.max(1,Math.ceil(L/.1));for(let i=1;i<m;i++)pts.push([lerp(a[0],J.t.x,i/m),lerp(a[1],J.t.y,i/m)]);break;}}
   pts.push([J.t.x,J.t.y]);
-  // rotatoria all'incrocio con la litoranea: la strada arriva sul bordo dell'anello
-  const RR=.022,JC=[J.t.x,J.t.y];while(pts.length>2&&Math.hypot(pts[pts.length-2][0]-JC[0],pts[pts.length-2][1]-JC[1])<RR)pts.pop();{const a=pts[pts.length-2],dx=JC[0]-a[0],dy=JC[1]-a[1],L=Math.hypot(dx,dy)||1;pts[pts.length-1]=[JC[0]-dx/L*RR,JC[1]-dy/L*RR];}
+  // rotatoria vera (OpenStreetMap) vicino all'arrivo, se c'è; altrimenti una rotatoria all'incrocio con la litoranea
+  let RR=.022,JC=[J.t.x,J.t.y];
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),7000);const e=pts[Math.max(0,pts.length-2)],la=e[1]/KY+LAT0,lo=e[0]/KX+LON0;
+    const j=await (await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(`[out:json][timeout:8];way(around:900,${la.toFixed(5)},${lo.toFixed(5)})[junction=roundabout];out geom;`),signal:ac.signal})).json();
+    let best=null;for(const w of j.elements||[]){const g=(w.geometry||[]).map(n=>PJ(n.lat,n.lon));if(g.length<4)continue;const cx=g.reduce((a,p)=>a+p[0],0)/g.length,cy=g.reduce((a,p)=>a+p[1],0)/g.length,r=g.reduce((a,p)=>a+Math.hypot(p[0]-cx,p[1]-cy),0)/g.length;if(r<.008||r>.09)continue;
+      let dmin=1e9,ki=-1;for(let k=0;k<pts.length;k++){const d=Math.hypot(pts[k][0]-cx,pts[k][1]-cy);if(d<dmin){dmin=d;ki=k;}}if(dmin<r+.04&&(!best||ki>best.ki))best={cx,cy,r,ki};}
+    if(best){JC=[best.cx,best.cy];RR=Math.max(.014,best.r);let k=0;while(k<pts.length&&Math.hypot(pts[k][0]-JC[0],pts[k][1]-JC[1])>RR+.003)k++;pts=pts.slice(0,Math.max(2,k+1));}}catch(e){}while(pts.length>2&&Math.hypot(pts[pts.length-2][0]-JC[0],pts[pts.length-2][1]-JC[1])<RR)pts.pop();if(Math.hypot(pts[pts.length-1][0]-JC[0],pts[pts.length-1][1]-JC[1])>RR*1.5)pts.push([...JC]);{const a=pts[pts.length-2],dx=JC[0]-a[0],dy=JC[1]-a[1],L=Math.hypot(dx,dy)||1;pts[pts.length-1]=[JC[0]-dx/L*RR,JC[1]-dy/L*RR];}
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   return {s:J.s,app:{pts,cum,len:cum[cum.length-1],JC,RR}};}
 // immagini satellitari (le stesse della mappa degli spot) caricate a tessere attorno all'auto
@@ -1409,6 +1414,7 @@ function build3D(){SAT.cache.clear();SAT.any=false;
   // minimappa
   const mm=document.createElement('canvas');mm.id='gmini';root.appendChild(mm);M3.mini=mm;
   sizeMap();}
+function ringSpot(C){let bi=0,bd=1e9;MP.spots.forEach((p,i)=>{const J=roadAt(p.s),d=Math.hypot(J.x-C[0],J.y-C[1]);if(d<bd){bd=d;bi=i;}});return bi;}
 function ringPose(G2){const a=G2.a0+G2.u/G2.R,r=G2.R+.0021;return {x:G2.C[0]+Math.cos(a)*r,y:G2.C[1]+Math.sin(a)*r,hx:-Math.sin(a),hy:Math.cos(a)};}
 function polyPose(P,cu,u,lane){let lo=0,hi=cu.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cu[m]<=u)lo=m;else hi=m;}const k=hi,f=clamp((u-cu[k-1])/Math.max(1e-6,cu[k]-cu[k-1]),0,1);
   const a=P[Math.max(0,k-3)],b=P[Math.min(P.length-1,k+2)];let hx=b[0]-a[0],hy=b[1]-a[1];const l=Math.hypot(hx,hy)||1;hx/=l;hy/=l;return {x:lerp(P[k-1][0],P[k][0],f)+hy*lane,y:lerp(P[k-1][1],P[k][1],f)-hx*lane,hx,hy};}
@@ -1416,7 +1422,8 @@ function carPose(){const c=MP.car;if(c.ring)return ringPose(c.ring);if(c.ramp)re
   const t=roadAt(c.s),h=roadDir(c.s),hx=h[0]*c.dir,hy=h[1]*c.dir;return {x:t.x+hy*.0021,y:t.y-hx*.0021,hx,hy};}
 function mapPhys3(dt){const c=MP.car;
   if(c.ring){const G2=c.ring;if(c.acc)c.v+=dt*.12;else c.v-=dt*.02;if(c.brk)c.v-=dt*(.7+c.v*.9);if(c.v>.4)c.v=Math.max(.4,c.v-dt*2);c.v=clamp(c.v,.05,30);G2.u+=c.v*dt/36;carSound(c.v);kmh();
-    if(G2.u>=G2.len){c.ring=null;c.dir=G2.dir;c.s=clamp(MP.app.s+G2.dir*G2.R,0,MP.len);MP.key='';}return;}
+    if(G2.u>=G2.len){c.ring=null;const N=G2.next,a=G2.a0+G2.da,r=G2.R+.0021,P0=[G2.C[0]+Math.cos(a)*r,G2.C[1]+Math.sin(a)*r],L=Math.hypot(N.to[0]-P0[0],N.to[1]-P0[1]),m=Math.max(2,Math.ceil(L/.02)),pts=[];for(let i=0;i<=m;i++)pts.push([lerp(P0[0],N.to[0],i/m),lerp(P0[1],N.to[1],i/m)]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+      c.app={pts,cum,len:cum[cum.length-1],u:0,chosen:true,dir:G2.dir,park:N.park,s2:N.s2};MP.key='';}return;}
   if(c.ramp){const R=c.ramp,left=R.r.len-R.u,vmax=Math.min(.45,left*1.6+.04);if(c.acc)c.v+=dt*.12;else c.v-=dt*.03;if(c.brk)c.v-=dt*.3;if(c.v>vmax)c.v=Math.max(vmax,c.v-dt*Math.max(1.6,c.v*2));c.v=clamp(c.v,.03,8);R.u=Math.min(R.r.len,R.u+c.v*dt/36);
     if(R.u>=R.r.len-.002&&!R.done){R.done=1;c.v=0;motor(false);st.phase='parking';ui.innerHTML=`<div class="gpanel"><b>🅿️ Parcheggi a ${MP.spots[R.i].sp.name}</b><div class="gs">Prendi l'attrezzatura e scendi in spiaggia…</div></div>`;setTimeout(()=>{if(st.phase==='parking')G.arrive(R.i);},1500);}
     if(!R.done)carSound(c.v);kmh();return;}
@@ -1426,10 +1433,15 @@ function mapPhys3(dt){const c=MP.car;
     const d=A.len-A.u;
     // all'incrocio con la litoranea: a destra o a sinistra? senza scelta l'auto si ferma all'incrocio
     if(!A.chosen&&d<.5){const vt=Math.max(0,36*Math.sqrt(.03*Math.max(0,d-.02)));if(c.v>vt)c.v=vt;if(d<.03){c.v=0;A.u=A.len-.02;}}
-    if(A.u>=A.len&&A.chosen){if(A.JC){const C=A.JC,R=A.RR,e=A.pts[A.pts.length-1],a0=Math.atan2(e[1]-C[1],e[0]-C[0]),h=roadDir(MP.app.s),ex=Math.atan2(h[1]*A.dir,h[0]*A.dir);let da=ex-a0;while(da<=0)da+=Math.PI*2;c.ring={C,R,a0,da,u:0,len:R*da,dir:A.dir};}else{c.dir=A.dir;}c.app=null;MP.key='';return;}
+    if(A.u>=A.len&&A.chosen){if(A.JC){const C=A.JC,R=A.RR,e=A.pts[A.pts.length-1],a0=Math.atan2(e[1]-C[1],e[0]-C[0]);let T,next;
+        if(A.straight){const i=ringSpot(C),rp=MP.spots[i].ramps[1]||MP.spots[i].ramps[-1],q=rp.pts[rp.pts.length-1];T=q;next={park:i,to:q};}
+        else{const nr=nearRoad(C),s2=clamp(nr.s+A.dir*.35,0,MP.len),q=roadAt(s2);T=[q.x,q.y];next={s2,to:T};}
+        const ex=Math.atan2(T[1]-C[1],T[0]-C[0]);let da=ex-a0;while(da<=.3)da+=Math.PI*2;c.ring={C,R,a0,da,u:0,len:R*da,dir:A.dir,next};}
+      else if(A.park!=null){c.app=null;c.v=0;motor(false);st.phase='parking';ui.innerHTML=`<div class="gpanel"><b>🅿️ Parcheggi a ${MP.spots[A.park].sp.name}</b><div class="gs">Prendi l'attrezzatura e scendi in spiaggia…</div></div>`;setTimeout(()=>{if(st.phase==='parking')G.arrive(A.park);},1500);return;}
+      else{if(A.s2!=null)c.s=A.s2;c.dir=A.dir;}c.app=null;MP.key='';return;}
     const e=document.getElementById('gpark');if(e){const near=d<2.5&&!A.chosen,key='app'+near+A.chosen;
       if(MP.key!==key){MP.key=key;if(near){if(A.left==null){const P=A.pts,n=P.length,hx=P[n-1][0]-P[Math.max(0,n-4)][0],hy=P[n-1][1]-P[Math.max(0,n-4)][1],t=roadAt(c.s);A.left=hx*t.ty-hy*t.tx>0?1:-1;}
-          const sx=d2=>d2===1?'Sud · Terracina':'Nord · Civitavecchia';e.innerHTML=`<div style="margin-bottom:6px">🛣️ Incrocio con la litoranea tra <b id="gexd"></b>: dove vai?</div><div class="grow" style="margin:0"><button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${A.left})">⬅ ${sx(A.left)}</button><button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${-A.left})">${sx(-A.left)} ➡</button></div>`;}
+          const sx=d2=>d2===1?'Latina':'Civitavecchia',spn=A.JC?MP.spots[ringSpot(A.JC)].sp.name:'';e.innerHTML=`<div style="margin-bottom:6px">🛣️ Rotatoria tra <b id="gexd"></b>: dove vai?</div><div class="grow" style="margin:0"><button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${A.left})">⬅ ${sx(A.left)}</button>${spn?`<button class="gb" style="flex:1;margin:0" onclick="GAME.appStraight()">⬆ ${spn}</button>`:''}<button class="gb" style="flex:1;margin:0" onclick="GAME.appDir(${-A.left})">${sx(-A.left)} ➡</button></div>`;}
         else e.innerHTML=A.chosen?`${A.dir===1?'⬇ Verso sud':'⬆ Verso nord'}: all'incrocio giri tra <b id="gexd"></b>`:`🧭 Verso la costa: <b id="gexd"></b> · tieni premuto ⬆ per andare più veloce`;}
       const x=document.getElementById('gexd');if(x)x.textContent=d<1?Math.round(d*20)*50+' m':d.toFixed(1).replace('.',',')+' km';}
     return;}
@@ -1449,7 +1461,7 @@ function exitUI(nx,near){const e=document.getElementById('gpark');if(!e)return;
   if(MP.arm!=null)e.innerHTML=`<span style="color:#ffb547">⟹ Freccia inserita</span>: esci per <b>${MP.spots[MP.arm].sp.name}</b> tra <b id="gexd"></b>`;
   else if(near)e.innerHTML=`<button class="gb big" style="margin:0;background:#1450a8" onclick="GAME.takeExit(${nx})">↘ Prendi l'uscita <b>${n}</b> · <span id="gexd"></span></button>`;
   else e.innerHTML=`🛣️ Prossima uscita: <b>${n}</b> tra <b id="gexd"></b>`;}
-G.appDir=d=>{const c=MP.car;if(!c.app)return;c.app.dir=d;c.app.chosen=true;MP.key='';click();};G.mapView=()=>{M3.hi=!M3.hi;M3.zoom=1;M3.orb=0;M3.tilt=1;M3.cp=null;click();};G.takeExit=i=>{MP.arm=i;MP.key='';click();};
+G.appDir=d=>{const c=MP.car;if(!c.app)return;c.app.dir=d;c.app.chosen=true;MP.key='';click();};G.appStraight=()=>{const c=MP.car;if(!c.app)return;c.app.straight=true;c.app.dir=1;c.app.chosen=true;MP.key='';click();};G.mapView=()=>{M3.hi=!M3.hi;M3.zoom=1;M3.orb=0;M3.tilt=1;M3.cp=null;click();};G.takeExit=i=>{MP.arm=i;MP.key='';click();};
 // frecce: vicino a un'uscita si entra nello spot
 G.turnSig=side=>{if(st.phase!=='map'||!MP.car||!side)return;{const w=document.getElementById('gwheel');if(w){w.style.transform=`rotate(${side*35}deg)`;setTimeout(()=>{w.style.transform='';},700);}}const c=MP.car,msg=t=>{const e=document.getElementById('gpark');if(e)e.innerHTML=t;MP.key='x';};click();
   if(!M3.on){if(MP.near>=0){if(c.v>.3)c.v=.29;G.park(MP.near);}return;}
