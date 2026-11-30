@@ -1787,8 +1787,13 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
     const lg=new T.PointLight(0xeaf6ff,.6,3);lg.position.set(0,1.8,.2);F.add(lg);}
   // bancone di vetro con i mulinelli, cassa e commesso
   lab('MULINELLI',3.6,1.6,-1.6,-Math.PI/2);box(.9,.9,3,M('#6b4a32'),3.8,.45,-2.6);const glass=new T.Mesh(new T.BoxGeometry(.9,.3,3),new T.MeshStandardMaterial({color:'#e8f6ff',transparent:true,opacity:.25,roughness:.05,metalness:.2}));glass.position.set(3.8,1.05,-2.6);scene.add(glass);
-  const realReel=(id)=>{const r=makeRod();skinRod(r,'beach390',id);const re=r.userData.reel,g=new T.Group();re.updateWorldMatrix(true,false);const c=re.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(re.getWorldScale(new T.Vector3()).x);g.add(c);return g;};
-  {const RL=Object.keys(REEL_COL);for(let i=0;i<5;i++){const g=realReel(RL[i]);g.position.set(3.8,.95,-1.5-i*.55);g.rotation.y=Math.PI/2;scene.add(g);}}
+  // mulinelli veri in 3 modelli (frontale, long cast, rotante), 3 taglie e 3 colori
+  const RCOL=['#1d1f23','#c9ccd0','#b8352a'],RSZ={S:.82,M:1,L:1.22};
+  const realReel=(id,o={})=>{const r=makeRod();skinRod(r,'beach390',id);const U=r.userData,mult=o.mod==='mult'&&U.mult,re=mult?U.mult:U.reel,g=new T.Group();re.updateWorldMatrix(true,false);const ws=re.getWorldScale(new T.Vector3()).x;const c=re.clone(true);c.visible=true;c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(ws*(RSZ[o.sz]||1));
+    if(o.col){const bm=U.sk.mr.clone();bm.color.set(o.col);c.traverse(m=>{if(m.isMesh&&m.material===U.sk.mr)m.material=bm;});}
+    if(o.mod==='long'){const sp=MAT.spool.clone();sp.color.set('#d9b24a');c.traverse(m=>{if(m.isMesh&&m.material===MAT.spool)m.material=sp;});c.scale.y*=1.12;}
+    g.add(c);return g;};
+  {const RL=Object.keys(REEL_COL);for(let i=0;i<5;i++){const g=realReel(RL[i],{mod:['front','long','mult','front','long'][i],sz:['M','L','S','S','M'][i],col:RCOL[i%3]});g.position.set(3.8,.95,-1.5-i*.55);g.rotation.y=Math.PI/2;scene.add(g);}}
   box(.35,.25,.3,M('#2b2f36'),3.9,1.33,-4.0);box(.3,.12,.02,M('#5ee08a',{emissive:'#1f7a3a',emissiveIntensity:.8}),3.75,1.5,-3.95);
   // poster delle specie con le foto vere
   ['Orata','Spigola','Sarago maggiore'].forEach((n,i)=>{if(!FISHLOC[n])return;const tx=new T.TextureLoader().load(GBASE+FISHLOC[n].f);tx.encoding=T.sRGBEncoding;const p=new T.Mesh(new T.PlaneGeometry(.9,.6),new T.MeshBasicMaterial({map:tx}));p.position.set(4.97,1.9,-5.2-i*1.05);p.rotation.y=-Math.PI/2;scene.add(p);
@@ -1803,8 +1808,8 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
   // negozio pieno: torre dei mulinelli, stand di vestiti e scafandri, borse, ombrelloni, sedie, frigo, cassette e picchetti
   {const met=M('#9aa3ad',{metalness:.7,roughness:.3});
     // torre a vetri con i mulinelli
-    box(.7,2.2,1.4,M('#2b2f36'),4.6,1.1,-5.4);for(let r=0;r<5;r++){box(.6,.03,1.3,M('#e8f6ff',{transparent:true,opacity:.35}),4.55,.35+r*.4,-5.4);
-      for(let k=0;k<4;k++){const g=realReel(Object.keys(REEL_COL)[(r*4+k)%9]);g.position.set(4.45,.42+r*.4,-5.9+k*.33);g.rotation.y=-Math.PI/2;scene.add(g);}}
+    {const fr=M('#3a3f46',{metalness:.5,roughness:.4}),gl=M('#e8f6ff',{transparent:true,opacity:.18,roughness:.05,metalness:.2});box(.7,.12,1.4,fr,4.6,.06,-5.4);box(.7,.06,1.4,fr,4.6,2.17,-5.4);box(.03,2.2,1.4,M('#d8dde2'),4.93,1.1,-5.4);for(const z of[-6.08,-4.72])box(.7,2.2,.04,fr,4.6,1.1,z);box(.01,2,1.32,gl,4.26,1.12,-5.4);
+      const MOD=[['front','S'],['front','M'],['front','L'],['long','L'],['mult','M']];for(let r=0;r<5;r++){box(.62,.02,1.3,gl,4.6,.35+r*.4,-5.4);for(let k=0;k<3;k++){const g=realReel(Object.keys(REEL_COL)[(r*3+k)%9],{mod:MOD[r][0],sz:MOD[r][1],col:RCOL[k]});g.position.set(4.6,.42+r*.4,-5.85+k*.45);g.rotation.y=-Math.PI/2;scene.add(g);}}}
     
     // abbigliamento vero: capi sagomati e imbottiti su grucce, tessuti fotografici (Poly Haven), cappelli, stivali e guanti sul banco
     {const FAB=(cl,t='hessian_230',r=5,n=1.3,ro=.92)=>texMat(new T.MeshStandardMaterial({color:cl,roughness:ro}),t,[r,r],{diff:false,n}),NEO=cl=>FAB(cl,'fabric_leather_02',7,.7,.5),DEN=()=>texMat(new T.MeshStandardMaterial({color:'#fff',roughness:.9}),'denim_fabric',[3,3],{k:1});
