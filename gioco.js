@@ -1839,7 +1839,12 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
     if(o.mod==='long'){const sp=MAT.spool.clone();sp.color.set('#d9b24a');c.traverse(m=>{if(m.isMesh&&m.material===MAT.spool)m.material=sp;});c.scale.y*=1.12;}
     g.add(c);return g;};
   {const RL=Object.keys(REEL_COL);for(let i=0;i<5;i++){const g=realReel(RL[i],{mod:['front','long','mult','front','long'][i],sz:['M','L','S','S','M'][i],col:RCOL[i%3]});g.position.set(3.8,.95,-1.5-i*.55);g.rotation.y=Math.PI/2;scene.add(g);}}
-  box(.35,.25,.3,M('#2b2f36'),3.9,1.33,-4.0);box(.3,.12,.02,M('#5ee08a',{emissive:'#1f7a3a',emissiveIntensity:.8}),3.75,1.5,-3.95);
+  // registratore di cassa sul bancone: base col cassetto, tastiera inclinata, display verso il cliente, stampante scontrini
+  {const cg=new T.Group(),dk=M('#2b2f36',{roughness:.4}),gr=M('#3d434b',{roughness:.5});box(.42,.12,.4,dk,0,.06,0,cg);box(.38,.02,.36,gr,0,.13,0,cg);const kp=box(.3,.03,.2,M('#d8dce0',{roughness:.6}),.03,.16,0,cg);kp.rotation.z=-.25;
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++)box(.04,.012,.035,M(['#f2f2f2','#f2f2f2','#f2f2f2','#e67e22'][c]),.12-r*.06,.18+r*.015,-.065+c*.045,cg);
+    box(.03,.18,.03,dk,-.15,.22,0,cg);const sc=box(.03,.11,.2,dk,-.17,.34,0,cg);const dp=new T.Mesh(new T.PlaneGeometry(.18,.08),M('#5ee08a',{emissive:'#1f7a3a',emissiveIntensity:.9}));dp.position.set(-.186,.34,0);dp.rotation.y=-Math.PI/2;cg.add(dp);
+    box(.12,.08,.12,dk,.08,.17,.13,cg);box(.06,.002,.1,M('#f4f4f0'),.08,.215,.13,cg);box(.4,.06,.02,gr,0,.06,-.205,cg);
+    cg.position.set(3.75,1.2,-3.55);scene.add(cg);}
   // poster delle specie con le foto vere
   ['Orata','Spigola','Sarago maggiore'].forEach((n,i)=>{if(!FISHLOC[n])return;const tx=new T.TextureLoader().load(GBASE+FISHLOC[n].f);tx.encoding=T.sRGBEncoding;const p=new T.Mesh(new T.PlaneGeometry(.9,.6),new T.MeshBasicMaterial({map:tx}));p.position.set(4.97,1.9,1.8-i*1.05);p.rotation.y=-Math.PI/2;scene.add(p);
     const t=new T.Mesh(new T.PlaneGeometry(.9,.16),new T.MeshBasicMaterial({map:shopTex(n.toUpperCase(),{bg:'#0f3b57',fs:60})}));t.position.set(4.97,1.52,1.8-i*1.05);t.rotation.y=-Math.PI/2;scene.add(t);});
@@ -1936,7 +1941,10 @@ async function openShop(){st.phase='shop';stop();root=null;mountShell();try{T=aw
   loadChars().then(C=>{const k=SH.clerk;if(!C||!k||st.phase!=='shop')return;const g=makeChar(C,'boss',1.72);g.userData.play('idle');scene.add(g);k.obj.traverse(o=>{if(o.isMesh)o.visible=false;});k.real=g;});
   shopUI();const lp=()=>{raf=requestAnimationFrame(lp);if(!renderer||st.phase!=='shop')return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
     if(SH.free){const F=SH.free;F.p.lerp(F.t,1-Math.exp(-dt*1.6));const look=new T.Vector3(Math.sin(F.yaw)*Math.cos(F.pitch),Math.sin(F.pitch),Math.cos(F.yaw)*Math.cos(F.pitch)).add(F.p);SH.cam.p.lerp(F.p,1-Math.exp(-dt*4));SH.cam.l.lerp(look,1-Math.exp(-dt*6));}else{const C=SHCAM[SH.go]||SHCAM.ingresso;SH.cam.p.lerp(new T.Vector3(...C[0]),1-Math.exp(-dt*2.5));SH.cam.l.lerp(new T.Vector3(...C[1]),1-Math.exp(-dt*3));}camera.position.copy(SH.cam.p);camera.position.y+=Math.sin(t*.8)*.01;camera.lookAt(SH.cam.l);
-    const k=SH.clerk;if(k.real){k.real.position.set(k.pos.x,0,k.pos.z);k.real.rotation.y=k.rotY+Math.PI;k.real.userData.mixer.update(dt);}if(k.bub){k.bubT-=dt;if(k.bubT<=0){k.obj.remove(k.bub);k.bub=null;}}const tr=new T.Vector3(SH.cam.p.x,0,SH.cam.p.z);k.rotY=lerpAng(k.rotY,Math.atan2(-(tr.x-k.pos.x),-(tr.z-k.pos.z)),1-Math.exp(-dt*3));lerpPose(dt,5,k);applyPose(t,k);
+    const k=SH.clerk;if(k.real){// ogni tanto il commesso fa due passi dietro al bancone e poi torna a guardare il cliente
+      k.tm=(k.tm??rnd(8,15))-dt;if(k.tz==null&&k.tm<=0){k.tz=k.pos.z>-3?rnd(-4.2,-3.2):rnd(-2.6,-1.8);if(Math.random()<.35)k.tz=-3.6;}
+      if(k.tz!=null){const dz=k.tz-k.pos.z;if(Math.abs(dz)<.05){k.tz=null;k.tm=rnd(10,25);k.real.userData.play('idle');}else{k.pos.z+=Math.sign(dz)*Math.min(Math.abs(dz),.7*dt);k.real.userData.play('walk',.7);k.rotY=lerpAng(k.rotY,dz>0?-Math.PI:0,Math.min(1,dt*6));}}else k.rotY=lerpAng(k.rotY,Math.PI/2,Math.min(1,dt*4));
+      k.real.position.set(k.pos.x,0,k.pos.z);k.real.rotation.y=k.rotY+Math.PI;k.real.userData.mixer.update(dt);}if(k.bub){k.bubT-=dt;if(k.bubT<=0){k.obj.remove(k.bub);k.bub=null;}}const tr=new T.Vector3(SH.cam.p.x,0,SH.cam.p.z);k.rotY=lerpAng(k.rotY,Math.atan2(-(tr.x-k.pos.x),-(tr.z-k.pos.z)),1-Math.exp(-dt*3));lerpPose(dt,5,k);applyPose(t,k);
     renderer.render(scene,camera);};lp();}
 function mountShell(){root=document.createElement('div');root.id='gamebox';root.innerHTML=`<div id="g3"></div><div id="ghud"></div><div id="gui"></div><button id="gx" aria-label="Esci">✕</button><button id="gau" aria-label="Audio">${AU.on?'🔊':'🔇'}</button>`;document.body.appendChild(root);document.body.classList.add('gaming');ui=root.querySelector('#gui');hud=root.querySelector('#ghud');root.querySelector('#gx').onclick=()=>G.shopExit();root.querySelector('#gau').onclick=e=>{AU.on=!AU.on;LSS('audio',AU.on);e.target.textContent=AU.on?'🔊':'🔇';};}
 const cartTot=()=>SH.cart.reduce((a,c)=>a+c.price,0);
