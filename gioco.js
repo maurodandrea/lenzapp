@@ -1459,6 +1459,8 @@ function draw3D(dt){const c=MP.car,P=carPose(),car=M3.car;M3.t+=dt;const t=M3.t;
   car.position.set(P.x,0,-P.y);car.rotation.y=M3.yaw;car.userData.brake.color.set(c.brk?0xff2a2a:0x661111);
   const bl=(MP.arm!=null||c.ramp&&!c.ramp.done||c.app?.chosen)&&(t*2.2%1)<.5,side=(c.app?(c.app.chosen?c.app.dir===-c.app.left:1):c.ramp?c.ramp.r===MP.spots[c.ramp.i].ramps[1]:c.dir===1)?1:0;{const sL=document.getElementById('gsigL'),sR=document.getElementById('gsigR'),kL=bl&&side===0,kR=bl&&side===1;if(sL&&(sL._b!==kL||sR._b!==kR)){sL._b=kL;sR._b=kR;sL.classList.toggle('blink',kL);sR.classList.toggle('blink',kR);}}car.userData.blink.forEach((pr,k)=>pr.forEach(b=>b.visible=bl&&k===(side?0:1)));
   // telecamera dall'alto, un po' dietro
+  // zoom in dalla vista satellitare → vista dal basso dietro l'auto; zoom out dalla vista dal basso → di nuovo satellite
+  if(M3.hi&&(M3.zoom||1)<.45){M3.hi=false;M3.zoom=1;M3.cp=null;}else if(!M3.hi&&(M3.zoom||1)>2.6){M3.hi=true;M3.zoom=1;M3.cp=null;}
   // telecamera dietro l'auto, poco sopra il tetto: la strada scorre alla velocità vera (pizzica per allontanarti)
   const fx=Math.sin(M3.yaw),fz=Math.cos(M3.yaw),cam=M3.cam,Z=M3.zoom||1,TL=M3.tilt||1,co=Math.cos(M3.orb||0),si=Math.sin(M3.orb||0),back=M3.hi?(.22+Math.min(c.v,10)*.03)*Z:(.0105+Math.min(c.v,1.8)*.002)*Z,ox=-fx*back,oz=-fz*back,tp=new T.Vector3(P.x+ox*co-oz*si,M3.hi?(.45+Math.min(c.v,10)*.06)*Z*TL:Math.max(.0022,(.0032*Z+.0006)*TL),-P.y+ox*si+oz*co);
   if(!M3.cp)M3.cp=tp.clone();M3.cp.lerp(tp,Math.min(1,dt*5));cam.position.copy(M3.cp);if(M3.hi)cam.lookAt(P.x+fx*.06,0,-P.y+fz*.06);else cam.lookAt(P.x+fx*.018,.0012,-P.y+fz*.018);car.scale.setScalar(M3.hi?.11*Math.max(2.5,Z*2.5):.11);car.position.y=.00125;
