@@ -1725,10 +1725,10 @@ function buildShop(){scene=new T.Scene();scene.background=new T.Color('#1a1612')
   // pavimento in parquet, pareti e soffitto
   const fl=canvasTex(512,512,(g,W,H)=>{for(let i=0;i<8;i++)for(let j=0;j<3;j++){const c=`hsl(${28+Math.random()*6},${38+Math.random()*10}%,${32+Math.random()*12}%)`;g.fillStyle=c;const off=(i%2)*85;g.fillRect(j*170-off,i*64,170,64);g.fillRect(j*170-off+510,i*64,170,64);g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(j*170-off,i*64,170,64);
     for(let k=0;k<6;k++){g.strokeStyle='rgba(60,30,10,.18)';g.beginPath();g.moveTo(j*170-off,i*64+8+k*9);g.bezierCurveTo(j*170-off+60,i*64+4+k*9,j*170-off+110,i*64+14+k*9,j*170-off+170,i*64+8+k*9);g.stroke();}}},[4,4]);
-  const flm=new T.Mesh(new T.PlaneGeometry(10,9),new T.MeshStandardMaterial({map:fl,roughness:.55}));flm.rotation.x=-Math.PI/2;flm.position.set(0,0,-4);scene.add(flm);
-  const wallM=M('#e9e1d2',{roughness:.95}),wall=(w,h,x,y,z,ry)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),wallM);p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);return p;};
-  wall(10,3,0,1.5,-8.5,0);wall(9,3,-5,1.5,-4,Math.PI/2);wall(9,3,5,1.5,-4,-Math.PI/2);const ce=new T.Mesh(new T.PlaneGeometry(10,9),M('#f4f1ea'));ce.rotation.x=Math.PI/2;ce.position.set(0,3,-4);scene.add(ce);
-  box(10,.14,.05,M('#1d5f8a'),0,2.93,-8.47);box(.05,.14,9,M('#1d5f8a'),-4.97,2.93,-4);
+  const flm=new T.Mesh(new T.PlaneGeometry(10,9),Object.assign(new T.MeshStandardMaterial({map:fl,roughness:.55,normalMap:ptex('wood_planks_nor_gl',[4,4]),normalScale:new T.Vector2(.6,.6)})));flm.rotation.x=-Math.PI/2;flm.position.set(0,0,-4);scene.add(flm);
+  const wallM=texMat(M('#e9e1d2',{roughness:.95}),'painted_plaster_wall',[3,1],{k:1.05,n:.6}),wall=(w,h,x,y,z,ry)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),wallM);p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);return p;};
+  wall(10,3,0,1.5,-8.5,0);wall(9,3,-5,1.5,-4,Math.PI/2);wall(9,3,5,1.5,-4,-Math.PI/2);const ce=new T.Mesh(new T.PlaneGeometry(10,9),texMat(M('#f4f1ea'),'white_plaster_02',[3,3],{k:1.05,n:.5}));ce.rotation.x=Math.PI/2;ce.position.set(0,3,-4);scene.add(ce);
+  box(10,.14,.05,M('#1d5f8a'),0,2.93,-8.47);{const zm=texMat(M('#5a3d28'),'wood_planks',[6,.2],{k:1.2});box(10,.1,.03,zm,0,.05,-8.48);box(.03,.1,9,zm,-4.98,.05,-4);box(.03,.1,9,zm,4.98,.05,-4);}box(.05,.14,9,M('#1d5f8a'),-4.97,2.93,-4);
   // ingresso con vetrina luminosa
   const fw=new T.Mesh(new T.PlaneGeometry(10,3),M('#cfd8dc',{transparent:true,opacity:.25,emissive:'#bfe3ff',emissiveIntensity:.6}));fw.position.set(0,1.5,.45);fw.rotation.y=Math.PI;scene.add(fw);
   // insegna
@@ -1844,6 +1844,8 @@ function buildShop(){scene=new T.Scene();scene.background=new T.Color('#1a1612')
     // cesto dei picchetti
     {const bin=new T.Mesh(new T.CylinderGeometry(.25,.22,.5,14,1,true),M('#3d434b',{side:T.DoubleSide}));bin.position.set(-3.8,.25,-7.2);scene.add(bin);for(let i=0;i<9;i++){const a=i*.7,r=.12;const sp=box(.03,1.5,.01,M(i%3?'#cfd5da':'#e8e8e2',{metalness:.4}),-3.8+Math.cos(a)*r,.75,-7.2+Math.sin(a)*r);sp.rotation.z=Math.cos(a)*.08;sp.rotation.x=Math.sin(a)*.08;}lab('PICCHETTI',-3.8,1.75,-6.9,0);}}
   // zone toccabili
+  // mobili in legno vero: i grandi pezzi marroni o beige prendono la venatura del legno
+  {const WM={};scene.traverse(m=>{if(!m.isMesh||!m.geometry.parameters||m.geometry.type!=='BoxGeometry')return;const mt=m.material,p=m.geometry.parameters;if(!mt||!mt.isMeshStandardMaterial||mt.map||mt.transparent||Math.max(p.width,p.height,p.depth)<.5||Math.min(p.width,p.height,p.depth)<.045&&Math.max(p.width,p.height,p.depth)<.8)return;const h={};mt.color.getHSL(h);if(h.h<.04||h.h>.13||h.s<.15)return;const k=mt.color.getHexString();m.material=WM[k]||(WM[k]=texMat(mt.clone(),'wood_planks',[1.5,1.5],{k:1.25,n:.8}));});}
   SH.hits=[['canne',-4.8,1.3,-4.2,.6,2.6,5.6],['mulinelli',3.8,.9,-2.6,1,.9,3],['esche',3.9,1,-7.7,1.2,2.1,1.2],['ami',-2.6,1,-8.2,2,2,.6],['fili',-.4,1,-8.2,2,2,.6],['accessori',1.8,1,-8.2,2,2,.6],['cassa',4.4,1,-3.8,.8,2,1],['sedie',2.7,.6,-1,1.4,1.4,1.4],['abbigliamento',-3.2,1,-1.2,1.6,2,.8],['abbigliamento',-2.2,1,.3,1.6,2,.6],['mulinelli',4.6,1.1,-5.4,.8,2.2,1.4],['veicoli',0,.4,-2.6,1.8,.6,1.1],['sedie',2.2,.8,.4,2.4,1.8,1.4],['borsoni',-4.8,1.2,-.9,.5,1.4,1.9]].map(([k,x,y,z,w,h,d])=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.k=k;scene.add(m);return m;});
   SH.cam.p=new T.Vector3(0,1.7,2.4);SH.cam.l=new T.Vector3(0,1.3,-5);SH.go='ingresso';}
 async function openShop(){st.phase='shop';stop();root=null;mountShell();try{T=await (MP.three||loadThree());}catch(e){ui.innerHTML='<div class="gpanel">Negozio non disponibile</div>';return;}
