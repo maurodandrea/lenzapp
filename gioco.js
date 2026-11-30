@@ -1715,7 +1715,7 @@ function dailyBonus(){if(LSG('bonusDay','')!==today()){LSS('bonusDay',today());s
 
 /* ---------- la scena del negozio ---------- */
 const SH={cart:[],cat:'canne',sel:{},cam:{p:null,l:null},hits:[]};
-const SHCAM={ingresso:[[0.0,1.45,1.2],[0.0,1.1,-5.0]],canne:[[-2.9,1.55,-1.4],[-4.9,1.7,-3.6]],mulinelli:[[1.4,1.35,-1.4],[3.6,0.85,-2.4]],esche:[[2.0,1.35,-5.0],[3.9,1.0,-7.4]],ami:[[-2.4,1.35,-5.0],[-2.6,1.2,-7.9]],piombi:[[-2.4,1.35,-5.0],[-2.6,1.0,-7.9]],fili:[[-0.4,1.35,-5.0],[-0.4,1.2,-7.9]],accessori:[[1.3,1.35,-5.2],[1.4,1.2,-7.9]],cassa:[[1.6,1.45,-3.0],[4.2,1.2,-4.1]],sedie:[[0.6,1.35,0.6],[2.8,0.05,-1.2]],ombrelloni:[[0.6,1.45,0.6],[2.8,1.2,-1.2]],abbigliamento:[[-1.4,1.5,-.6],[-4.9,1.5,.5]],borsoni:[[-0.6,1.35,0.6],[-3.2,0.05,-1.2]],picchetti:[[-2.1,1.35,-3.6],[-4.9,1.0,-4.2]],torce:[[1.3,1.35,-5.2],[1.4,1.2,-7.9]],veicoli:[[0,1.25,-.5],[0,.15,-2.6]]};
+const SHCAM={ingresso:[[0.0,1.45,1.2],[0.0,1.1,-5.0]],canne:[[-2.9,1.55,-1.4],[-4.9,1.7,-3.6]],mulinelli:[[1.4,1.35,-1.4],[3.6,0.85,-2.4]],esche:[[2.0,1.35,-5.0],[3.9,1.0,-7.4]],ami:[[-2.4,1.35,-5.0],[-2.6,1.2,-7.9]],piombi:[[-2.4,1.35,-5.0],[-2.6,1.0,-7.9]],fili:[[-0.4,1.35,-5.0],[-0.4,1.2,-7.9]],accessori:[[1.3,1.35,-5.2],[1.4,1.2,-7.9]],cassa:[[1.6,1.45,-3.0],[4.2,1.2,-4.1]],sedie:[[0.6,1.35,0.6],[2.8,0.05,-1.2]],ombrelloni:[[0.6,1.45,0.6],[2.8,1.2,-1.2]],abbigliamento:[[-1.3,1.6,1.6],[-3.8,1.1,-.6]],borsoni:[[-0.6,1.35,0.6],[-3.2,0.05,-1.2]],picchetti:[[-2.1,1.35,-3.6],[-4.9,1.0,-4.2]],torce:[[1.3,1.35,-5.2],[1.4,1.2,-7.9]],veicoli:[[0,1.25,-.5],[0,.15,-2.6]]};
 function shopTex(txt,o={}){return canvasTex(o.w||512,o.h||128,(g,W,H)=>{g.fillStyle=o.bg||'#12324a';g.fillRect(0,0,W,H);if(o.border){g.strokeStyle=o.border;g.lineWidth=8;g.strokeRect(6,6,W-12,H-12);}g.fillStyle=o.col||'#fff';g.textAlign='center';g.textBaseline='middle';let fs=o.fs||64;g.font=`800 ${fs}px Outfit,sans-serif`;while(g.measureText(txt).width>W-40&&fs>20){fs-=4;g.font=`800 ${fs}px Outfit,sans-serif`;}g.fillText(txt,W/2,H/2+3);});}
 function buildShop(){scene=new T.Scene();scene.background=new T.Color('#1a1612');camera=new T.PerspectiveCamera(60,1,.05,80);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMappingExposure=.95;renderer.shadowMap.enabled=false;
@@ -1790,18 +1790,47 @@ function buildShop(){scene=new T.Scene();scene.background=new T.Color('#1a1612')
   // esposizione: sedia e ombrellone aperto, stand dei vestiti con le giacche, borsoni
   {const u=new T.Group(),pole=box(.03,2.2,.03,M('#c0c4c8',{metalness:.7}),0,1.1,0,u);const can=new T.Mesh(new T.ConeGeometry(1.1,.45,16,1,true),umbMat('#2f6fb5',1));can.position.y=2.1;u.add(can);u.position.set(2.8,0,-1.2);scene.add(u);
     const c=new T.Group();box(.45,.04,.4,M('#4b5a36'),0,.5,0,c);box(.45,.45,.04,M('#4b5a36'),0,.75,.2,c);for(const x of[-.2,.2])for(const z of[-.18,.18])box(.025,.5,.025,M('#9aa3ad',{metalness:.6}),x,.25,z,c);c.position.set(2.6,0,-.8);c.rotation.y=-.6;scene.add(c);
-    const rk=new T.Group();box(1.4,.03,.03,M('#9aa3ad',{metalness:.7}),0,1.7,0,rk);for(const x of[-.65,.65])box(.03,1.7,.03,M('#9aa3ad',{metalness:.7}),x,.85,0,rk);
-    ['#c0392b','#2f6fb5','#3a5a2a','#e67e22','#2b2f36'].forEach((cl,i)=>{const j=box(.26,.6,.1,M(cl),-.5+i*.25,1.32,0,rk);j.rotation.y=.3;});rk.position.set(-3.2,0,-1.2);rk.rotation.y=.4;scene.add(rk);
-    ['#3d434b','#5a3a2a','#2f6fb5'].forEach((cl,i)=>box(.5,.32,.3,M(cl),-3.4+i*.55,.16,-.3));}
+  }
   // negozio pieno: torre dei mulinelli, stand di vestiti e scafandri, borse, ombrelloni, sedie, frigo, cassette e picchetti
   {const met=M('#9aa3ad',{metalness:.7,roughness:.3});
     // torre a vetri con i mulinelli
     box(.7,2.2,1.4,M('#2b2f36'),4.6,1.1,-5.4);for(let r=0;r<5;r++){box(.6,.03,1.3,M('#e8f6ff',{transparent:true,opacity:.35}),4.55,.35+r*.4,-5.4);
       for(let k=0;k<4;k++){const g=new T.Group();g.position.set(4.45,.42+r*.4,-5.9+k*.33);g.rotation.y=-Math.PI/2;scene.add(g);const sp=new T.Mesh(new T.CylinderGeometry(.06,.055,.07,14),M(['#c0c4c8','#b8352a','#2b2f36','#d9b24a','#2f6fb5'][(r+k)%5],{metalness:.6,roughness:.3}));sp.rotation.x=Math.PI/2;g.add(sp);box(.03,.08,.06,M('#1d1d1d'),0,-.05,-.04,g);box(.08,.012,.012,met,.06,0,-.03,g);}}
     
-    // stand vestiti e scafandri
-    for(const [x,z,ry] of [[-4.2,-.2,1.2],[-2.2,.3,.2]]){const rk=new T.Group();box(1.6,.03,.03,met,0,1.75,0,rk);for(const xx of[-.78,.78])box(.03,1.75,.03,met,xx,.88,0,rk);
-      ['#2b2f36','#3a5a2a','#2f6fb5','#c0392b','#16191d','#e67e22','#4b5a36'].forEach((cl,i)=>{const j=box(.24,.75,.09,M(cl),-.66+i*.22,1.33,0,rk);j.rotation.y=.25;if(i%3===2){box(.2,.7,.08,M(cl),-.66+i*.22,.7,0,rk);}});rk.position.set(x,0,z);rk.rotation.y=ry;scene.add(rk);}
+    // abbigliamento vero: capi sagomati e imbottiti su grucce, tessuti fotografici (Poly Haven), cappelli, stivali e guanti sul banco
+    {const FAB=(cl,t='hessian_230',r=5,n=1.3,ro=.92)=>texMat(new T.MeshStandardMaterial({color:cl,roughness:ro}),t,[r,r],{diff:false,n}),NEO=cl=>FAB(cl,'fabric_leather_02',7,.7,.5),DEN=()=>texMat(new T.MeshStandardMaterial({color:'#fff',roughness:.9}),'denim_fabric',[3,3],{k:1});
+      const ex=(pts,d,mat,g,y=0,z=0)=>{const sh=new T.Shape();pts.forEach(([x,yy],i)=>i?sh.lineTo(x,yy):sh.moveTo(x,yy));const ge=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:d*.6,bevelSize:.018,bevelSegments:3,curveSegments:3});ge.translate(0,y,z-d/2);const m=new T.Mesh(ge,mat);m.castShadow=true;g.add(m);return m;};
+      const mir=h=>h.concat(h.slice().reverse().map(([x,y])=>[-x,y]));
+      const P={tee:mir([[-.09,0],[-.25,-.05],[-.34,-.2],[-.27,-.26],[-.2,-.18],[-.2,-.64]]),
+        ls:mir([[-.09,0],[-.24,-.04],[-.31,-.16],[-.34,-.64],[-.25,-.65],[-.22,-.27],[-.21,-.68]]),
+        wad:[[-.19,0],[-.19,-.42],[-.22,-.56],[-.19,-1.12],[-.03,-1.12],[0,-.64],[.03,-1.12],[.19,-1.12],[.22,-.56],[.19,-.42],[.19,0]],
+        muta:mir([[-.07,0],[-.2,-.05],[-.37,-.62],[-.3,-.65],[-.19,-.24],[-.18,-.62],[-.17,-1.28],[-.03,-1.28],[0,-.74]])};
+      const hanger=g=>{const h=new T.Mesh(new T.TorusGeometry(.035,.005,5,10,Math.PI*1.4),met);h.position.y=.045;g.add(h);box(.36,.012,.012,met,0,0,0,g);};
+      const zip=(g,y0,y1,z)=>box(.012,y0-y1,.004,M('#c8ccd0',{metalness:.8,roughness:.3}),0,(y0+y1)/2,z,g);
+      const CAPO={
+        tee:(cl,i)=>{const g=new T.Group();ex(P.tee,.03,FAB(cl,'hessian_230',8,.8),g);const pr=logoDecal(['tubertini','colmic','maver','trabucco','shimano'][i%5],.2);pr.position.set(0,-.27,.04);g.add(pr);return g;},
+        maglia:(cl,i)=>{const g=new T.Group();ex(P.ls,.045,FAB(cl,'hessian_230',9,1.6),g);for(const y of[-.08,-.55])box(.4,.025,.005,M(cl),0,y-.08,.055,g);return g;},
+        giubbotto:(cl,i)=>{const g=new T.Group();ex(P.ls,.09,FAB(cl,'fabric_leather_02',5,1,.6),g,0,0);for(let k=0;k<6;k++)box(.42,.008,.006,M('#111',{roughness:.6}),0,-.12-k*.1,.1,g);zip(g,-.02,-.68,.104);
+          for(const sx of[-1,1])box(.12,.1,.01,M(cl),sx*.11,-.5,.104,g);const hd=new T.Mesh(new T.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI/2),FAB(cl,'fabric_leather_02',5,1,.6));hd.scale.set(1,.7,.6);hd.rotation.x=-Math.PI/2;hd.position.set(0,-.05,-.08);g.add(hd);
+          const L=logoDecal(i%2?'tubertini':'caperlan',.13);L.position.set(-.1,-.2,.106);g.add(L);return g;},
+        scafandro:(cl,i)=>{const g=new T.Group();ex(P.wad,.11,NEO(cl),g,-.06);for(const sx of[-1,1]){box(.035,.08,.01,M('#16191d'),sx*.12,-.02,.06,g);const st=box(.13,.24,.26,M('#16191d',{roughness:.6}),sx*.11,-1.26,.06,g);box(.13,.04,.32,M('#111',{roughness:.9}),sx*.11,-1.37,.09,g);}
+          box(.2,.16,.01,M('#1d2023'),0,-.24,.12,g);const L=logoDecal('tubertini',.16);L.position.set(0,-.24,.13);g.add(L);return g;},
+        muta:(cl,i)=>{const g=new T.Group();ex(P.muta,.07,NEO('#16191d'),g);for(const sx of[-1,1])box(.05,.7,.006,M(cl,{roughness:.5}),sx*.16,-.5,.075,g);box(.36,.08,.006,M(cl,{roughness:.5}),0,-.12,.075,g);zip(g,-.02,-.4,-.075);return g;}};
+      const rack=(x,z,ry,items,w=1.6)=>{const rk=new T.Group();box(w,.03,.03,met,0,1.78,0,rk);for(const xx of[-w/2+.02,w/2-.02]){box(.03,1.78,.03,met,xx,.89,0,rk);box(.5,.03,.05,met,xx,.015,0,rk);}
+        items.forEach(([t,cl],i)=>{const g=CAPO[t](cl,i);hanger(g);g.position.set(-w/2+.2+i*(w-.4)/Math.max(1,items.length-1),1.72,0);g.rotation.y=i===items.length-1?.15:1.15;rk.add(g);});rk.position.set(x,0,z);rk.rotation.y=ry;scene.add(rk);};
+      rack(-4.2,-.2,1.2,[['giubbotto','#1d3557'],['giubbotto','#c0392b'],['giubbotto','#3a5a2a'],['scafandro','#3f4a33'],['scafandro','#2b2f36']]);
+      rack(-2.2,.3,.2,[['tee','#e8e6e0'],['tee','#2f6fb5'],['tee','#e67e22'],['maglia','#4b5a36'],['maglia','#7a2018']]);
+      rack(-3.2,-1.2,.4,[['muta','#2f6fb5'],['muta','#e67e22'],['giubbotto','#d9b24a']],1.4);
+      // banco con cappelli, stivali e guanti
+      const tb=new T.Group();box(.8,.04,.5,texMat(M('#a77b4f'),'wood_planks',[1,1]),0,.78,0,tb);for(const sx of[-1,1])for(const sz of[-1,1])box(.04,.78,.04,met,sx*.36,.39,sz*.22,tb);
+      const cap=(cl,x,z,r)=>{const c=new T.Group(),mt=FAB(cl,'hessian_230',10,1.2);const d=new T.Mesh(new T.SphereGeometry(.09,16,8,0,Math.PI*2,0,Math.PI/2),mt);c.add(d);const v=new T.Mesh(new T.CylinderGeometry(.08,.08,.008,16,1,false,-Math.PI/2,Math.PI),mt);v.scale.set(1,1,.9);v.position.set(0,.004,.07);c.add(v);const L=logoDecal('shimano',.07);L.position.set(0,.05,.077);L.rotation.x=-.5;c.add(L);c.position.set(x,.8,z);c.rotation.y=r;tb.add(c);};
+      cap('#1d3557',-.25,-.1,.3);cap('#e8e6e0',-.05,-.12,-.2);
+      const bn=new T.Mesh(new T.SphereGeometry(.085,14,10,0,Math.PI*2,0,Math.PI*.55),FAB('#c0392b','hessian_230',12,2));bn.scale.y=1.3;bn.position.set(.18,.8,-.1);tb.add(bn);const fo=new T.Mesh(new T.TorusGeometry(.083,.02,6,16),FAB('#c0392b','hessian_230',12,2));fo.rotation.x=Math.PI/2;fo.position.set(.18,.83,-.1);tb.add(fo);
+      const bk=new T.Group(),bkm=FAB('#d9c7a0','hessian_230',10,1.2);const cr=new T.Mesh(new T.CylinderGeometry(.07,.08,.07,16),bkm);cr.position.y=.035;bk.add(cr);const br=new T.Mesh(new T.CylinderGeometry(.13,.13,.008,20),bkm);bk.add(br);bk.position.set(.3,.81,.12);tb.add(bk);// cappello da pescatore
+      const glove=(x,cl,f)=>{const g=new T.Group();const pts=[[-.045,0],[-.05,.09],[-.075,.12],[-.08,.15],[-.06,.15],[-.04,.12],[-.04,.2],[-.025,.2],[-.02,.12],[-.015,.215],[.0,.215],[.005,.12],[.01,.21],[.025,.21],[.025,.12],[.03,.19],[.045,.19],[.045,.08],[.04,0]];ex(pts,.012,NEO(cl),g);if(f)g.scale.x=-1;g.rotation.x=-Math.PI/2;g.position.set(x,.81,.12);tb.add(g);};
+      glove(-.28,'#16191d');glove(-.16,'#16191d',1);glove(-.02,'#e67e22');
+      tb.position.set(-3.4,0,.95);tb.rotation.y=.5;scene.add(tb);
+      for(const [x,cl] of [[-3.55,'#3a5a2a'],[-3.32,'#3a5a2a'],[-2.95,'#16191d'],[-2.73,'#16191d']]){const b=new T.Group(),bm=texMat(M(cl,{roughness:.45}),'fabric_leather_02',[3,3],{diff:false,n:.4});const sh=new T.Mesh(new T.CylinderGeometry(.065,.06,.36,14),bm);sh.position.y=.22;b.add(sh);const ft=new T.Mesh(new T.SphereGeometry(.07,12,8),bm);ft.scale.set(.85,.55,1.7);ft.position.set(0,.05,.06);b.add(ft);box(.11,.02,.26,M('#111'),0,.01,.05,b);b.position.set(x,0,-.6);b.rotation.y=.4;scene.add(b);}}
     lab('ABBIGLIAMENTO',-4.88,2.4,-.55,Math.PI/2);
     // borse e zaini appesi a un pannello forato
     box(.04,1.3,1.8,M('#c9b79a'),-4.93,1.25,-.9);['#3d434b','#5a3a2a','#2f6fb5','#4b5a36','#2b2f36','#7a2a2a'].forEach((cl,i)=>{box(.18,.32,.42,M(cl),-4.8,1.55-(i>>1)*.45+.2,-1.45+(i%2)*.55+((i>>1)%2)*.2);});
