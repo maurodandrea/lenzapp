@@ -1757,7 +1757,16 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
     for(const [ax,az] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const arm=new T.Mesh(new T.BoxGeometry(.03,.02,.24),K);arm.position.set(ax*.1,.14,az*.1);arm.rotation.y=Math.atan2(ax,az);D.add(arm);const mo=new T.Mesh(new T.CylinderGeometry(.02,.02,.04,8),K);mo.position.set(ax*.17,.16,az*.17);D.add(mo);const pr=new T.Mesh(new T.BoxGeometry(.2,.004,.025),M('#9aa3aa'));pr.position.set(ax*.17,.185,az*.17);pr.rotation.y=ax*az*.6;D.add(pr);}
     for(const sx of[-1,1]){const lg=new T.Mesh(new T.BoxGeometry(.012,.09,.16),K);lg.position.set(sx*.08,.045,0);D.add(lg);}}box(.08,.08,5.6,M('#6b4a32'),-4.85,.35,-4.2);box(.08,.08,5.6,M('#6b4a32'),-4.85,1.9,-4.2);
   // canne vere (le stesse della spiaggia) con il mulinello montato, appoggiate in rastrelliera
-  {const RK=Object.keys(ROD_COL),RL=Object.keys(REEL_COL);for(let i=0;i<13;i++){const r=makeRod();skinRod(r,RK[i%RK.length],RL[i%RL.length]);r.scale.setScalar(.5);r.userData.sk.m2.emissiveIntensity=.08;r.traverse(o=>{if(o.isSprite||o.isPoints||o.isLight||o.isMesh&&o.material.emissive&&o.material.emissive.getHex()&&o.material!==r.userData.sk.m2)o.visible=false;});r.position.set(-4.78,.05,-6.7+i*.42);r.rotation.set(0,Math.PI/2,-.07);scene.add(r);}}
+  // canne in vendita, senza mulinello: le 2-3 pezzi smontate coi pezzi affiancati, le telescopiche chiuse
+  {const RT=rodTex(),gm=M('#c0c4c8',{metalness:.9,roughness:.2}),evm=new T.MeshStandardMaterial({color:'#121212',roughness:.6,map:RT.eva});Object.keys(ROD).forEach((id,i)=>{const nm=ROD[id].n,tele=/Telescop/.test(nm),pz=tele?1:+((nm.match(/(\d) pz/)||[])[1]||3),mm=nm.match(/(\d),(\d+) m/),L=mm?+(mm[1]+'.'+mm[2]):4.2,rc=ROD_COL[id]||ROD_COL.surf420;
+    const bm=new T.MeshStandardMaterial({color:rc[0],roughness:.25,metalness:.25,bumpMap:RT.carb,bumpScale:.0015}),g=new T.Group();
+    const pl=tele?1.25:L/pz;for(let k=0;k<pz;k++){const r0=tele?.021:lerp(.017,.005,k/pz),r1=tele?.015:lerp(.017,.005,(k+1)/pz),p=new T.Group();const bl=new T.Mesh(new T.CylinderGeometry(r1,r0,pl,12),bm);bl.position.y=pl/2;p.add(bl);
+      if(k===0){const h=new T.Mesh(new T.CylinderGeometry(r0*1.5,r0*1.5,.55,12),evm);h.position.y=.4;p.add(h);const st=new T.Mesh(new T.CylinderGeometry(r0*1.25,r0*1.25,.12,12),gm);st.position.y=.78;p.add(st);}
+      if(tele){for(let q=1;q<7;q++){const rg=new T.Mesh(new T.CylinderGeometry(r1*1.15+.002,r1*1.15+.002,.012,12),M(rc[1]||'#222',{roughness:.4}));rg.position.y=pl-q*.025;p.add(rg);}const tp=new T.Mesh(new T.CylinderGeometry(.008,.008,.04,10),M('#222'));tp.position.y=pl+.02;p.add(tp);}
+      else{const ng=k?3:1;for(let q=0;q<ng;q++){const y=pl*(k?(q+.6)/ng:.92),rr=lerp(r0,r1,y/pl),ri=new T.Mesh(new T.TorusGeometry(rr+.006+.012*(1-k/pz),.0025,6,12),gm);ri.rotation.y=Math.PI/2;ri.position.set(rr+.008+.012*(1-k/pz),y,0);p.add(ri);}
+        if(k<pz-1){const fe=new T.Mesh(new T.CylinderGeometry(r1*1.25,r1*1.25,.06,10),bm);fe.position.y=pl-.03;p.add(fe);}}
+      p.position.set(k*.06,.04,0);p.rotation.z=-.06-k*.02;g.add(p);}
+    g.position.set(-4.86,0,-6.8+i*.38);scene.add(g);});}
   // scaffali sulla parete di fondo con le confezioni
   const shelf=(x,title)=>{lab(title,x-.3,2.22,-7.96);scene.children[scene.children.length-1].scale.x=.78;const fr=M('#7a5a3a');box(.05,2,.45,fr,x-.95,1,-8.2);box(.05,2,.45,fr,x+.95,1,-8.2);box(1.95,2,.03,M('#d8cdb8'),x,1,-8.42);
     for(let k=0;k<5;k++){const y=.15+k*.42;box(1.9,.03,.45,fr,x,y,-8.2);for(let i=0;i<8;i++){const w=rnd(.12,.2),h=rnd(.16,.32),c=new T.Color().setHSL(Math.random(),.55,.5);const pk=box(w,h,rnd(.05,.12),M(c,{roughness:.6}),x-.82+i*.235,y+.015+h/2,-8.16+rnd(-.05,.05));
@@ -1778,7 +1787,7 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
     const lg=new T.PointLight(0xeaf6ff,.6,3);lg.position.set(0,1.8,.2);F.add(lg);}
   // bancone di vetro con i mulinelli, cassa e commesso
   lab('MULINELLI',3.6,1.6,-1.6,-Math.PI/2);box(.9,.9,3,M('#6b4a32'),3.8,.45,-2.6);const glass=new T.Mesh(new T.BoxGeometry(.9,.3,3),new T.MeshStandardMaterial({color:'#e8f6ff',transparent:true,opacity:.25,roughness:.05,metalness:.2}));glass.position.set(3.8,1.05,-2.6);scene.add(glass);
-  const realReel=(id)=>{const r=makeRod();skinRod(r,'beach390',id);const re=r.userData.reel,g=new T.Group();re.updateWorldMatrix(true,false);const c=re.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(re.getWorldScale(new T.Vector3()).x*1.7);g.add(c);return g;};
+  const realReel=(id)=>{const r=makeRod();skinRod(r,'beach390',id);const re=r.userData.reel,g=new T.Group();re.updateWorldMatrix(true,false);const c=re.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,0);c.scale.setScalar(re.getWorldScale(new T.Vector3()).x);g.add(c);return g;};
   {const RL=Object.keys(REEL_COL);for(let i=0;i<5;i++){const g=realReel(RL[i]);g.position.set(3.8,.95,-1.5-i*.55);g.rotation.y=Math.PI/2;scene.add(g);}}
   box(.35,.25,.3,M('#2b2f36'),3.9,1.33,-4.0);box(.3,.12,.02,M('#5ee08a',{emissive:'#1f7a3a',emissiveIntensity:.8}),3.75,1.5,-3.95);
   // poster delle specie con le foto vere
