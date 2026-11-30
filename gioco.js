@@ -1415,7 +1415,7 @@ function mapPhys3(dt){const c=MP.car;
   if(c.app){const A=c.app;A.u=Math.min(A.len,A.u+c.v*dt/36);carSound(c.v);kmh();
     const d=A.len-A.u;
     // all'incrocio con la litoranea: a destra o a sinistra? senza scelta l'auto si ferma all'incrocio
-    if(!A.chosen&&d<2.5){const vt=Math.max(0,36*Math.sqrt(.012*Math.max(0,d-.02)));if(c.v>vt)c.v=vt;if(d<.03){c.v=0;A.u=A.len-.02;}}
+    if(!A.chosen&&d<.5){const vt=Math.max(0,36*Math.sqrt(.03*Math.max(0,d-.02)));if(c.v>vt)c.v=vt;if(d<.03){c.v=0;A.u=A.len-.02;}}
     if(A.u>=A.len&&A.chosen){c.app=null;c.dir=A.dir;MP.key='';return;}
     const e=document.getElementById('gpark');if(e){const near=d<2.5&&!A.chosen,key='app'+near+A.chosen;
       if(MP.key!==key){MP.key=key;if(near){if(A.left==null){const P=A.pts,n=P.length,hx=P[n-1][0]-P[Math.max(0,n-4)][0],hy=P[n-1][1]-P[Math.max(0,n-4)][1],t=roadAt(c.s);A.left=hx*t.ty-hy*t.tx>0?1:-1;}
