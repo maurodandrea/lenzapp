@@ -1427,8 +1427,8 @@ function mapPhys3(dt){const c=MP.car;
   if(c.ramp){const R=c.ramp,left=R.r.len-R.u,vmax=Math.min(.45,left*1.6+.04);if(c.acc)c.v+=dt*.12;else c.v-=dt*.03;if(c.brk)c.v-=dt*.3;if(c.v>vmax)c.v=Math.max(vmax,c.v-dt*Math.max(1.6,c.v*2));c.v=clamp(c.v,.03,8);R.u=Math.min(R.r.len,R.u+c.v*dt/36);
     if(R.u>=R.r.len-.002&&!R.done){R.done=1;c.v=0;motor(false);st.phase='parking';ui.innerHTML=`<div class="gpanel"><b>🅿️ Parcheggi a ${MP.spots[R.i].sp.name}</b><div class="gs">Prendi l'attrezzatura e scendi in spiaggia…</div></div>`;setTimeout(()=>{if(st.phase==='parking')G.arrive(R.i);},1500);}
     if(!R.done)carSound(c.v);kmh();return;}
-  // velocità reale: il tachimetro segna km/h veri e il tachimetro arriva a 200 km/h, ma tenendo premuto il gas l'auto continua ad accelerare fino a 3000 km/h
-  if(c.acc){c.hold=(c.hold||0)+dt;if(c.v>2)c.v+=dt*c.v*.65;c.v+=dt*(Math.max(.04,.13-c.v*.05)+Math.max(0,c.hold-2.5)*.3);}else{c.hold=0;c.v-=dt*(.02+c.v*.015);}if(c.brk)c.v-=dt*(.7+c.v*.9);c.v=clamp(c.v,0,30);
+  // velocità reale: il tachimetro segna km/h veri e il tachimetro arriva a 200 km/h, ma tenendo premuto il gas l'auto continua ad accelerare fino a 5000 km/h (accanto ai 200 compare una freccia in su)
+  if(c.acc){c.hold=(c.hold||0)+dt;if(c.v>2)c.v+=dt*c.v*.65;c.v+=dt*(Math.max(.04,.13-c.v*.05)+Math.max(0,c.hold-2.5)*.3);}else{c.hold=0;c.v-=dt*(.02+c.v*.015);}if(c.brk)c.v-=dt*(.7+c.v*.9);c.v=clamp(c.v,0,50);
   if(c.app){const A=c.app;A.u=Math.min(A.len,A.u+c.v*dt/36);carSound(c.v);kmh();
     const d=A.len-A.u;
     // all'incrocio con la litoranea: a destra o a sinistra? senza scelta l'auto si ferma all'incrocio
@@ -1455,7 +1455,7 @@ function mapPhys3(dt){const c=MP.car;
   const nearK=nd<Math.max(2,c.v*3),key=nx+'|'+nearK+'|'+MP.arm;if(key!==MP.key){MP.key=key;MP.nx=nx;exitUI(nx,nearK);}
   const e=document.getElementById('gexd');if(e&&nx>=0){const d=MP.arm!=null?(MP.spots[MP.arm].ramps[c.dir].rs-c.s)*c.dir:nd;e.textContent=d<1?Math.max(0,Math.round(d*20)*50)+' m':d.toFixed(1).replace('.',',')+' km';}
   kmh();}
-function kmh(){const sp=document.getElementById('gkmh');{const n=document.getElementById('gneedle');if(n)n.style.transform=`rotate(${-120+Math.min(200,MP.car.v*100)/200*240}deg)`;}if(sp){const k=Math.round(MP.car.v*100);sp.textContent=k+' km/h';sp.style.color=k>150?'#ffb547':'';}}
+function kmh(){const sp=document.getElementById('gkmh');{const n=document.getElementById('gneedle');if(n)n.style.transform=`rotate(${-120+Math.min(200,MP.car.v*100)/200*240}deg)`;}if(sp){const k0=Math.round(MP.car.v*100),k=Math.min(200,k0);sp.textContent=k+' km/h'+(k0>200?' ⬆':'');sp.style.color=k>150?'#ffb547':'';}}
 function exitUI(nx,near){const e=document.getElementById('gpark');if(!e)return;
   if(nx<0){e.innerHTML='Fine della strada: fermati e inverti il senso.';return;}const n=MP.spots[nx].sp.name;
   if(MP.arm!=null)e.innerHTML=`<span style="color:#ffb547">⟹ Freccia inserita</span>: esci per <b>${MP.spots[MP.arm].sp.name}</b> tra <b id="gexd"></b>`;
@@ -2320,8 +2320,8 @@ function carSound(v){const c=AU.on&&v>.015?ac():null,S=AU.car;if(!c){if(S&&AU.ct
     const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.6;const tire=c.createGain();tire.gain.value=0;nb.connect(bp).connect(tire).connect(out);
     const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=1100;const wind=c.createGain();wind.gain.value=0;nb.connect(hp).connect(wind).connect(out);
     [o1,o2,o3,lfo,nb].forEach(x=>x.start());AU.car={out,lp,o1,o2,o3,lfo,tire,wind};}
-  const A=AU.car,t=c.currentTime,kmh=Math.min(v*100,3000),G=[0,25,50,80,115,160,1e9];let g=1;while(kmh>G[g])g++;
-  const lo=G[g-1],hi=Math.min(G[g],330),rpm=g===6?3200+Math.pow(clamp((kmh-160)/2840,0,1),.55)*6300:900+(g>1?700:0)+clamp((kmh-lo)/(hi-lo),0,1)*(g===1?2600:2300),fire=rpm/30;// 4 cilindri: 2 scoppi a giro
+  const A=AU.car,t=c.currentTime,kmh=Math.min(v*100,5000),G=[0,25,50,80,115,160,1e9];let g=1;while(kmh>G[g])g++;
+  const lo=G[g-1],hi=Math.min(G[g],330),rpm=g===6?3200+Math.pow(clamp((kmh-160)/4840,0,1),.55)*6300:900+(g>1?700:0)+clamp((kmh-lo)/(hi-lo),0,1)*(g===1?2600:2300),fire=rpm/30;// 4 cilindri: 2 scoppi a giro
   A.o1.frequency.setTargetAtTime(fire,t,.08);A.o2.frequency.setTargetAtTime(fire,t,.08);A.o3.frequency.setTargetAtTime(fire/2,t,.08);A.lfo.frequency.setTargetAtTime(rpm/60,t,.08);
   A.lp.frequency.setTargetAtTime(160+rpm*.11,t,.1);A.out.gain.setTargetAtTime(.11,t,.2);
   A.tire.gain.setTargetAtTime(Math.min(.3,kmh/400),t,.2);A.wind.gain.setTargetAtTime(clamp((kmh-120)/900,0,.12),t,.3);}
