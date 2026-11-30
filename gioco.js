@@ -1853,7 +1853,7 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
   SH.clerk={obj:so,pose:JSON.parse(JSON.stringify(POSES.stand)),target:'stand',walk:0,moving:false,speed:1,pos:new T.Vector3(4.45,0,-3.6),rotY:Math.PI/2,holding:-1,reelSpin:0,crank:0,faceTo:null};scene.add(so);
   // esposizione: sedia e ombrellone aperto, stand dei vestiti con le giacche, borsoni
   {const u=new T.Group(),pole=box(.03,2.2,.03,M('#c0c4c8',{metalness:.7}),0,1.1,0,u);const can=new T.Mesh(new T.ConeGeometry(1.1,.45,16,1,true),umbMat('#2f6fb5',1));can.position.y=2.1;u.add(can);u.position.set(2.8,0,-1.2);scene.add(u);
-    const c=makeBeachChair('#2f6fb5');c.position.set(2.6,0,-.8);c.rotation.y=Math.PI-.6;scene.add(c);
+    
   }
   // negozio pieno: torre dei mulinelli, stand di vestiti e scafandri, borse, ombrelloni, sedie, frigo, cassette e picchetti
   {const met=M('#9aa3ad',{metalness:.7,roughness:.3});
@@ -1917,22 +1917,18 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
     // borse e zaini appesi a un pannello forato
     box(.04,1.3,1.8,M('#c9b79a'),-4.93,1.25,-.9);['#3d434b','#5a3a2a','#2f6fb5','#4b5a36','#2b2f36','#7a2a2a'].forEach((cl,i)=>{box(.18,.32,.42,M(cl),-4.8,1.55-(i>>1)*.45+.2,-1.45+(i%2)*.55+((i>>1)%2)*.2);});
     // ombrelloni aperti e sedie in fila
-    ['#2f6fb5','#e67e22','#3a5a2a'].forEach((cl,i)=>{const u=new T.Group();box(.025,2,.025,met,0,1,0,u);const cn=new T.Mesh(new T.ConeGeometry(.8,.35,16,1,true),umbMat(cl,1));cn.position.y=1.95;u.add(cn);u.position.set(1.4+i*.7,0,.9-i*.15);scene.add(u);});
+    {const u=new T.Group();box(.03,2.1,.03,met,0,1.05,0,u);const cl=new T.Mesh(new T.ConeGeometry(.17,1.35,10),umbMat('#e67e22',0));cl.position.y=1.5;u.add(cl);const tie=new T.Mesh(new T.TorusGeometry(.09,.012,6,12),M('#2b2f36'));tie.rotation.x=Math.PI/2;tie.position.y=1.45;u.add(tie);const bs=new T.Mesh(new T.CylinderGeometry(.18,.2,.06,14),M('#2b2f36'));bs.position.y=.03;u.add(bs);u.position.set(3.3,0,-.75);scene.add(u);}
     // sedie di modelli diversi: standard, alta, con braccioli, livellabile, sdraio bassa, sgabello pieghevole, panchetto
     {const put=(o,x,z,ry=Math.PI-.3)=>{o.position.set(x,0,z);o.rotation.y=ry;scene.add(o);return o;},al=M('#c0c4c8',{metalness:.8,roughness:.3});
       put(makeBeachChair('#4b5a36'),1.5,-.2);
-      const hi=put(makeBeachChair('#1d3557'),2.1,-.2);hi.scale.set(1,1.18,1);
-      const ar=put(makeBeachChair('#7a2018'),2.7,-.2);for(const sx of[-1,1])box(.07,.08,.34,M('#5a1810'),sx*.24,.78,.02,ar);{const cup=new T.Mesh(new T.CylinderGeometry(.04,.035,.09,12,1,true),M('#2b2f36',{side:T.DoubleSide}));cup.position.set(-.33,.8,-.1);ar.add(cup);}
-      const lv=put(makeBeachChair('#2f6fb5'),3.3,-.2);for(const sx of[-1,1])for(const sz of[-1,1]){const sl=new T.Mesh(new T.CylinderGeometry(.022,.022,.2,10),al);sl.position.set(sx*.24,.12,sz*.215);lv.add(sl);const kn=new T.Mesh(new T.SphereGeometry(.022,8,6),M('#e67e22'));kn.position.set(sx*.27,.2,sz*.215);lv.add(kn);}
-      const lo=put(makeBeachChair('#e67e22'),1.7,.55,Math.PI-.6);lo.scale.set(1.05,.68,1.15);
-      const sb=makeSeatbox();put(sb,3.25,.55,-.5);
-      loadProp('p_folding_wooden_stool').then(src=>{if(!src||st.phase!=='shop')return;put(propClone(src,.42),2.45,.6,.3);});}
+      const ar=put(makeBeachChair('#7a2018'),2.3,-.2);for(const sx of[-1,1])box(.07,.08,.34,M('#5a1810'),sx*.24,.78,.02,ar);{const cup=new T.Mesh(new T.CylinderGeometry(.04,.035,.09,12,1,true),M('#2b2f36',{side:T.DoubleSide}));cup.position.set(-.33,.8,-.1);ar.add(cup);}
+      const sb=makeSeatbox();sb.scale.setScalar(1.1);put(sb,1.2,-1.05,Math.PI*.7);}
     // frigo portatili, cassette e secchi impilati
     [['#2f6fb5',.55,.35],['#e9eef2',.55,.35],['#c0392b',.45,.3]].forEach(([cl,w,h],i)=>{box(w,h,.35,M(cl),-.5+i*.62,h/2,-7.6);box(w,.06,.35,M('#f2f2f2'),-.5+i*.62,h+.03,-7.6);});
     for(let i=0;i<4;i++)box(.42,.16,.26,M(['#2b2f36','#3a5a2a','#7a2a2a','#2f6fb5'][i]),1.3,.08+i*.17,-7.5);
     for(let i=0;i<3;i++){const b=new T.Mesh(new T.CylinderGeometry(.16,.13,.3,14),M(['#f2f2f2','#2f6fb5','#e67e22'][i]));b.position.set(2.3+i*.36,.15,-7.4);scene.add(b);}
     // cesto dei picchetti
-    {const bin=new T.Mesh(new T.CylinderGeometry(.25,.22,.5,14,1,true),M('#3d434b',{side:T.DoubleSide}));bin.position.set(-3.8,.25,-7.2);scene.add(bin);for(let i=0;i<9;i++){const a=i*.7,r=.12;const sp=box(.03,1.5,.01,M(i%3?'#cfd5da':'#e8e8e2',{metalness:.4}),-3.8+Math.cos(a)*r,.75,-7.2+Math.sin(a)*r);sp.rotation.z=Math.cos(a)*.08;sp.rotation.x=Math.sin(a)*.08;}lab('PICCHETTI',-3.8,1.75,-6.9,0);}}
+    {const bin=new T.Mesh(new T.CylinderGeometry(.25,.22,.5,14,1,true),M('#3d434b',{side:T.DoubleSide}));bin.position.set(-3.8,.25,-7.2);scene.add(bin);for(let i=0;i<9;i++){const a=i*.7,r=.12;const sp=box(.03,1.5,.01,M(i%3?'#cfd5da':'#e8e8e2',{metalness:.4}),-3.8+Math.cos(a)*r,.75,-7.2+Math.sin(a)*r);sp.rotation.z=Math.cos(a)*.08;sp.rotation.x=Math.sin(a)*.08;}lab('PICCHETTI',-3.8,1.75,-6.9,0);{const tp=makeTripodFrame(2);tp.position.set(-2.9,0,-7.3);tp.rotation.y=-.3;scene.add(tp);}}}
   // zone toccabili
   // mobili in legno vero: i grandi pezzi marroni o beige prendono la venatura del legno
   {const WM={};scene.traverse(m=>{if(!m.isMesh||!m.geometry.parameters||m.geometry.type!=='BoxGeometry')return;const mt=m.material,p=m.geometry.parameters;if(!mt||!mt.isMeshStandardMaterial||mt.map||mt.transparent||Math.max(p.width,p.height,p.depth)<.5||Math.min(p.width,p.height,p.depth)<.045&&Math.max(p.width,p.height,p.depth)<.8)return;const h={};mt.color.getHSL(h);if(h.h<.04||h.h>.13||h.s<.15)return;const k=mt.color.getHexString();m.material=WM[k]||(WM[k]=texMat(mt.clone(),'wood_planks',[1.5,1.5],{k:1.25,n:.8}));});}
