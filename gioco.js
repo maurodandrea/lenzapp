@@ -1111,7 +1111,7 @@ async function startMap(){st.phase='map';
     if(ap){MP.car.s=ap.s;MP.car.dir=ls.s>=ap.s?1:-1;if(ap.app){MP.app={...ap.app,s:ap.s};MP.car.app={...ap.app,u:0,dir:MP.car.dir};}}
     c.remove();MP.c=null;build3D();}catch(e){console.warn(e);dispose3D();if(!MP.c){c.id='gmapc';root.insertBefore(c,root.firstChild);MP.c=c;MP.g=c.getContext('2d');}}
   mapUI();sizeMap();addEventListener('resize',sizeMap);let lt=performance.now();
-  const step=now=>{if(st.phase!=='map'&&st.phase!=='parking')return;const dt=clamp((now-lt)/1000,0,.05);lt=now;if(M3.on){mapPhys3(dt);draw3D(dt);}else{mapPhys(dt);drawMap(now/1000);}MP.raf=requestAnimationFrame(step);};MP.raf=requestAnimationFrame(step);if(MP.ret!=null){const i=MP.ret;MP.ret=null;setTimeout(()=>G.arrive(i),300);}}
+  const step=now=>{if(st.phase!=='map'&&st.phase!=='parking')return;const dt=clamp((now-lt)/1000,0,.25);lt=now;if(M3.on){mapPhys3(dt);draw3D(dt);}else{mapPhys(dt);drawMap(now/1000);}MP.raf=requestAnimationFrame(step);};MP.raf=requestAnimationFrame(step);if(MP.ret!=null){const i=MP.ret;MP.ret=null;setTimeout(()=>G.arrive(i),300);}}
 // immagini della schermata iniziale: spiaggia al tramonto e vetrina del negozio
 function paintBeach(c){const g=c.getContext('2d'),W=c.width,H=c.height;let gr=g.createLinearGradient(0,0,0,H*.55);gr.addColorStop(0,'#1d3f6e');gr.addColorStop(.55,'#e88a5a');gr.addColorStop(1,'#ffd08a');g.fillStyle=gr;g.fillRect(0,0,W,H*.55);
   g.fillStyle='rgba(255,236,180,.95)';g.beginPath();g.arc(W*.62,H*.5,40,0,7);g.fill();g.fillStyle='rgba(255,220,150,.25)';g.beginPath();g.arc(W*.62,H*.5,80,0,7);g.fill();
