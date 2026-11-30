@@ -1343,9 +1343,9 @@ function build3D(){SAT.cache.clear();SAT.any=false;
   deco.add(new T.Mesh(stripGeo(off(C2,.032),off(C2,.016),.0012,.05),new T.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:.55,side:T.DoubleSide})));
   // strada
   const rt=roadTex();rt.wrapS=rt.wrapT=T.RepeatWrapping;const roadM=new T.MeshLambertMaterial({map:rt,side:T.DoubleSide});
-  S.add(new T.Mesh(ribbonGeo(MP.road,.016,.00105,.012),new T.MeshLambertMaterial({color:0x8a8f6a,side:T.DoubleSide})).translateY(-.0005));
+  
   S.add(new T.Mesh(ribbonGeo(MP.road,.0095,.00125,.012),roadM));
-  if(MP.app){S.add(new T.Mesh(ribbonGeo(MP.app.pts,.015,.001,.012),new T.MeshLambertMaterial({color:0x8a8f6a,side:T.DoubleSide})));S.add(new T.Mesh(ribbonGeo(MP.app.pts,.0085,.0012,.012),roadM));
+  if(MP.app){S.add(new T.Mesh(ribbonGeo(MP.app.pts,.0085,.0012,.012),roadM));
     const me=labelSprite('📍 Posizione attuale',{bg:'rgba(255,77,94,.9)',fs:40,k:.022});me.position.set(MP.app.pts[0][0],.1,-MP.app.pts[0][1]);S.add(me);}
   // Monte Circeo
   const cq=PJ(CIRCEO.lat,CIRCEO.lon),mg=new T.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI/2);const mp=mg.attributes.position;for(let i=0;i<mp.count;i++){const y=mp.getY(i);mp.setY(i,y*(1+.12*Math.sin(mp.getX(i)*9)*Math.cos(mp.getZ(i)*7)));}mg.computeVertexNormals();
