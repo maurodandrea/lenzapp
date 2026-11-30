@@ -911,7 +911,11 @@ function lmModel(L){const g=new T.Group(),m=(c,o={})=>new T.MeshStandardMaterial
 function azPos(lat,lon){const dy=(lat-SPOT.lat)*110570,dx=(lon-SPOT.lon)*111320*Math.cos(SPOT.lat*R),d=Math.hypot(dx,dy),az=(Math.atan2(dx,dy)/R+360)%360,a=(az-FACE)*R;return {x:Math.sin(a)*d,z:-Math.cos(a)*d,d};}
 // spiaggia vera: conchiglie, legni e tronchetti, alghe sulla linea del bagnasciuga, pozzanghere e buche, chioschi; di giorno gente che passeggia, corre o porta a spasso il cane
 // grafica alta/bassa (salvata sul telefono): bassa = niente HDRI, meno pixel, ombre ferme
-const GFX=()=>LSG('gfx','alta');G.gfx=()=>{LSS('gfx',GFX()==='alta'?'bassa':'alta');st.msg='🎨 Grafica '+GFX()+': si applica alla prossima spiaggia.';setUI();};
+const GFX=()=>LSG('gfx','alta');
+// fluidità: misura i fotogrammi; sotto ~40 fps abbassa la risoluzione, sopra ~56 fps la rialza piano
+const AQ={ema:1/60,t:0,pr:0};function autoQ(R,dt,max){if(!R)return;if(R!==AQ.R){AQ.R=R;AQ.pr=R.getPixelRatio();AQ.t=0;AQ.ema=1/60;}AQ.ema+=(Math.min(dt,.2)-AQ.ema)*.05;AQ.t+=dt;if(AQ.t<1.5)return;AQ.t=0;
+  if(AQ.ema>1/40&&AQ.pr>.6){AQ.pr=Math.max(.6,AQ.pr-.15);R.setPixelRatio(AQ.pr);}
+  else if(AQ.ema<1/56&&AQ.pr<max){AQ.pr=Math.min(max,AQ.pr+.05);R.setPixelRatio(AQ.pr);}}G.gfx=()=>{LSS('gfx',GFX()==='alta'?'bassa':'alta');st.msg='🎨 Grafica '+GFX()+': si applica alla prossima spiaggia.';setUI();};
 // luce del cielo vero (HDRI Poly Haven): illumina e dà riflessi naturali, il cielo visibile resta quello che segue l'ora
 function loadHDRI(){const B='https://cdn.jsdelivr.net/npm/three@0.128.0/';loadScript(B+'examples/js/loaders/RGBELoader.js').then(()=>{new T.RGBELoader().setDataType(T.UnsignedByteType).load(GBASE+'img/tex/sky.hdr',tx=>{if(!scene||!renderer)return;const pm=new T.PMREMGenerator(renderer),env=pm.fromEquirectangular(tx).texture;tx.dispose();pm.dispose();scene.environment=env;scene.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshStandardMaterial&&m.material.envMapIntensity!==undefined)m.material.envMapIntensity=.55;});});}).catch(()=>{});}
 // aerei in avvicinamento a Fiumicino visibili dagli spot vicini
@@ -1111,7 +1115,7 @@ async function startMap(){st.phase='map';
     if(ap){MP.car.s=ap.s;MP.car.dir=ls.s>=ap.s?1:-1;if(ap.app){MP.app={...ap.app,s:ap.s};MP.car.app={...ap.app,u:0,dir:MP.car.dir};}}
     c.remove();MP.c=null;build3D();}catch(e){console.warn(e);dispose3D();if(!MP.c){c.id='gmapc';root.insertBefore(c,root.firstChild);MP.c=c;MP.g=c.getContext('2d');}}
   mapUI();sizeMap();addEventListener('resize',sizeMap);let lt=performance.now();
-  const step=now=>{if(st.phase!=='map'&&st.phase!=='parking')return;const dt=clamp((now-lt)/1000,0,.25);lt=now;if(M3.on){mapPhys3(dt);draw3D(dt);}else{mapPhys(dt);drawMap(now/1000);}MP.raf=requestAnimationFrame(step);};MP.raf=requestAnimationFrame(step);if(MP.ret!=null){const i=MP.ret;MP.ret=null;setTimeout(()=>G.arrive(i),300);}}
+  const step=now=>{if(st.phase!=='map'&&st.phase!=='parking')return;const dt=clamp((now-lt)/1000,0,.25);if(M3.on)autoQ(M3.R,dt,Math.min(1.5,devicePixelRatio||1));lt=now;if(M3.on){mapPhys3(dt);draw3D(dt);}else{mapPhys(dt);drawMap(now/1000);}MP.raf=requestAnimationFrame(step);};MP.raf=requestAnimationFrame(step);if(MP.ret!=null){const i=MP.ret;MP.ret=null;setTimeout(()=>G.arrive(i),300);}}
 // immagini della schermata iniziale: spiaggia al tramonto e vetrina del negozio
 function paintBeach(c){const g=c.getContext('2d'),W=c.width,H=c.height;let gr=g.createLinearGradient(0,0,0,H*.55);gr.addColorStop(0,'#1d3f6e');gr.addColorStop(.55,'#e88a5a');gr.addColorStop(1,'#ffd08a');g.fillStyle=gr;g.fillRect(0,0,W,H*.55);
   g.fillStyle='rgba(255,236,180,.95)';g.beginPath();g.arc(W*.62,H*.5,40,0,7);g.fill();g.fillStyle='rgba(255,220,150,.25)';g.beginPath();g.arc(W*.62,H*.5,80,0,7);g.fill();
@@ -1320,7 +1324,7 @@ function satUpdate(cx,cy,fast,hi){const need=new Set();satTiles(cx,cy,10,2,true,
   if(SAT.cache.size>260){[...SAT.cache].filter(([k])=>!need.has(k)).sort((a,b)=>a[1].t-b[1].t).slice(0,SAT.cache.size-220).forEach(([k,o])=>{if(o.m){M3.S.remove(o.m);o.m.geometry.dispose();o.m.material.map?.dispose();o.m.material.dispose();o.m=null;}SAT.cache.delete(k);});}
   if(M3.deco)M3.deco.visible=!SAT.any;}
 function build3D(){SAT.cache.clear();SAT.any=false;
-  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(2.5,devicePixelRatio||1));R.toneMapping=T.ACESFilmicToneMapping;R.outputEncoding=T.sRGBEncoding;
+  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));R.toneMapping=T.ACESFilmicToneMapping;R.outputEncoding=T.sRGBEncoding;
   const cv=R.domElement;cv.id='gmapc';cv.style.width=cv.style.height='100%';(root.querySelector('#g3')||root).appendChild(cv);
   // visuale: un dito ruota (orizzontale) e inclina (verticale), due dita o rotella zoomano, doppio tocco rimette com'era
   M3.zoom=1;M3.orb=0;M3.tilt=1;{const pts=new Map();let pd=0;
@@ -1968,7 +1972,7 @@ function buildShop(){if(!MAT.blank)mats();scene=new T.Scene();scene.background=n
   SH.hits=[['canne',-4.8,1.3,-4.2,.6,2.6,5.6],['mulinelli',3.8,.9,-2.6,1,.9,3],['esche',3.9,1,-7.7,1.2,2.1,1.2],['ami',-2.6,1,-8.2,2,2,.6],['fili',-.4,1,-8.2,2,2,.6],['accessori',1.8,1,-8.2,2,2,.6],['cassa',4.4,1,-3.8,.8,2,1],['sedie',2.7,.6,-1,1.4,1.4,1.4],['abbigliamento',-4.5,1,.95,.7,2,1.8],['abbigliamento',-3.2,1,2.1,3.4,2,.6],['borsoni',4.6,.6,.6,.6,1.2,2.5],['borsoni',2.7,.5,2,.9,1,1.2],['mulinelli',4.6,1.1,-5.4,.8,2.2,1.4],['veicoli',0,.4,-2.6,1.8,.6,1.1],['sedie',2.2,.8,.4,2.4,1.8,1.4],['borsoni',-4.8,1.2,-.9,.5,1.4,1.9]].map(([k,x,y,z,w,h,d])=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.k=k;scene.add(m);return m;});
   SH.cam.p=new T.Vector3(0,1.7,2.4);SH.cam.l=new T.Vector3(0,1.3,-5);SH.go='ingresso';}
 async function openShop(){st.phase='shop';stop();root=null;mountShell();try{T=await (MP.three||loadThree());}catch(e){ui.innerHTML='<div class="gpanel">Negozio non disponibile</div>';return;}
-  renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));cvs=renderer.domElement;root.querySelector('#g3').appendChild(cvs);
+  renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(1.3,devicePixelRatio||1));cvs=renderer.domElement;root.querySelector('#g3').appendChild(cvs);
   buildShop();size();addEventListener('resize',size);clock=new T.Clock();SH.cart=[];
   const name=window.GP_NAME||(window.CLOUD?.name?.()||'').split(/[ .]/)[0]||'';const bonus=dailyBonus();
   setTimeout(()=>say(SH.clerk,`Buongiorno${name?' '+name:''}! Cosa ti serve oggi?`,4),900);if(bonus)st.msg='🎁 Bonus del giorno: +€ 20';
@@ -1980,7 +1984,7 @@ async function openShop(){st.phase='shop';stop();root=null;mountShell();try{T=aw
       const h=rc.intersectObjects(SH.hits,false)[0];if(h){G.shopCat(h.object.userData.k==='cassa'?'cassa':h.object.userData.k);return;}
       const fl=rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());if(fl){const F=free();F.t.set(clamp(fl.x,-4.3,4.2),1.5,clamp(fl.z,-7.3,1.6));const dx=F.t.x-F.p.x,dz=F.t.z-F.p.z;if(Math.hypot(dx,dz)>.3)F.yaw=Math.atan2(dx,dz);}});}
   loadChars().then(C=>{const k=SH.clerk;if(!C||!k||st.phase!=='shop')return;const g=makeChar(C,'boss',1.72);g.userData.play('idle');scene.add(g);k.obj.traverse(o=>{if(o.isMesh)o.visible=false;});k.real=g;});
-  shopUI();const lp=()=>{raf=requestAnimationFrame(lp);if(!renderer||st.phase!=='shop')return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+  shopUI();const lp=()=>{raf=requestAnimationFrame(lp);if(!renderer||st.phase!=='shop')return;const rdt=clock.getDelta(),dt=Math.min(.05,rdt),t=clock.elapsedTime;autoQ(renderer,rdt,Math.min(1.3,devicePixelRatio||1));
     if(SH.free){const F=SH.free;F.p.lerp(F.t,1-Math.exp(-dt*1.6));const look=new T.Vector3(Math.sin(F.yaw)*Math.cos(F.pitch),Math.sin(F.pitch),Math.cos(F.yaw)*Math.cos(F.pitch)).add(F.p);SH.cam.p.lerp(F.p,1-Math.exp(-dt*4));SH.cam.l.lerp(look,1-Math.exp(-dt*6));}else{const C=SHCAM[SH.go]||SHCAM.ingresso;SH.cam.p.lerp(new T.Vector3(...C[0]),1-Math.exp(-dt*2.5));SH.cam.l.lerp(new T.Vector3(...C[1]),1-Math.exp(-dt*3));}camera.position.copy(SH.cam.p);camera.position.y+=Math.sin(t*.8)*.01;camera.lookAt(SH.cam.l);
     const k=SH.clerk;if(k.real){// ogni tanto il commesso fa due passi dietro al bancone e poi torna a guardare il cliente
       k.tm=(k.tm??rnd(8,15))-dt;if(k.tz==null&&k.tm<=0){k.tz=k.pos.z>-3?rnd(-4.2,-3.2):rnd(-2.6,-1.8);if(Math.random()<.35)k.tz=-3.6;}
@@ -2598,7 +2602,7 @@ G.skip=up=>{if(st.busy||st.phase!=='wait')return;let t=st.gt,prev=sunPos(new Dat
 G.center=()=>{LOOK.yaw=0;LOOK.pitch=0;};
 
 /* ---------- ciclo principale ---------- */
-function loop(){raf=requestAnimationFrame(loop);if(!renderer)return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;earnTick(dt);
+function loop(){raf=requestAnimationFrame(loop);if(!renderer)return;const rdt=clock.getDelta(),dt=Math.min(.05,rdt),t=clock.elapsedTime;autoQ(renderer,rdt,GFX()==='alta'?Math.min(1.5,devicePixelRatio||1):1);earnTick(dt);
   const gmul=(st.phase==='wait'&&!st.busy&&!st.rods.some(r=>r.state==='bite'))?st.speed:1;st.gmul=gmul;st.gt+=dt*1000*gmul;const gmin=dt*gmul/60;const w=wxAt(st.gt);
   // pescatore e vicini di spiaggia
   joyMove(dt,t);moveActor(AN,dt);lerpPose(dt,st.castAnim?(st.castAnim.phase==='fire'?16:7):/Fwd$|^strike$/.test(AN.target)?14:6);applyPose(t);if(AN.holding>=0&&(st.phase==='fight'||AN.reelSpin!==0||AN.target==='reel'))reelIK();playerReal(dt);updCrabs(dt,t);nearUI(t);
@@ -2639,7 +2643,7 @@ function loop(){raf=requestAnimationFrame(loop);if(!renderer)return;const dt=Mat
   const sp=splashP.userData;if(sp.t>0){sp.t-=dt*1.2;const a=splashP.geometry.attributes.position;for(let i=0;i<60;i++){const v=sp.v[i];v.y-=9.8*dt;a.setXYZ(i,a.getX(i)+v.x*dt,Math.max(0,a.getY(i)+v.y*dt),a.getZ(i)+v.z*dt);}a.needsUpdate=true;splashP.material.opacity=clamp(sp.t,0,1);}
   updEnv(w,t,dt);updCam(dt,t);
   if(!loop.h||t-loop.h>.5||t<loop.h){loop.h=t;drawHud(w);if(st.phase==='wait'){const els=ui.querySelectorAll('.gr small:last-child');st.rods.forEach((r,i)=>{if(els[i])els[i].textContent=rodStatus(r);});}}
-  renderer.setScissorTest(false);renderer.setViewport(0,0,root.clientWidth,root.clientHeight);if(renderer.shadowMap.enabled){renderer.shadowMap.autoUpdate=false;st.shF=(st.shF||0)+1;if(st.shF%3===0)renderer.shadowMap.needsUpdate=true;}renderer.render(scene,camera);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,root.clientWidth,root.clientHeight);if(renderer.shadowMap.enabled){renderer.shadowMap.autoUpdate=false;st.shF=(st.shF||0)+1;if(st.shF%(AQ.pr<.95?6:3)===0)renderer.shadowMap.needsUpdate=true;}renderer.render(scene,camera);
   if((st.phase==='fight'||(st.phase==='busy'&&AN.reelSpin))&&AN.holding>=0){const r=st.rods[AN.holding],rp=new T.Vector3();r.obj.userData.reel.getWorldPosition(rp);
     if(!G.rc)G.rc=new T.PerspectiveCamera(32,1,.02,200);const W=root.clientWidth,H=root.clientHeight,sz=Math.round(Math.min(W,H)*.38),x=10,y=H-sz-Math.round(H*.13);
     const side=new T.Vector3(Math.cos(AN.rotY),0,-Math.sin(AN.rotY));G.rc.position.copy(rp).addScaledVector(side,-.8).add(new T.Vector3(0,.3,.35));G.rc.lookAt(rp.x,rp.y+.04,rp.z);G.rc.aspect=1;G.rc.updateProjectionMatrix();
