@@ -52,6 +52,7 @@ async function init(){
       // accesso fatto dalla finestra di login: la chiudo
       if(u&&document.querySelector('#sheetBox #cle'))closeSheet();
       C.chip();if(u&&!C.mustVerify())start();else if(u)verifyWatch();else{C.status='';if(S.tab==='settings'||S.tab==='home')render();}});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!C.user&&auth.currentUser){C.user=auth.currentUser;C.authKnown=true;C.chip();if(!C.mustVerify())start();}});
   }catch(e){C.status='Servizio account non raggiungibile';}
   if(S.tab==='settings')render();
 }
@@ -264,7 +265,7 @@ C.open=()=>{if(C.user){go('settings');return;}openSheet(C.form());};
 C.homeCard=()=>'';const _homeCard_old=()=>`<div class="card loginbox"><div><b>☁️ Accedi o registrati</b><div class="small mut">Salva spot, diario e foto online e ritrovali su telefono e PC.</div></div><button class="btn" onclick="CLOUD.open()">Login</button></div>`;
 // senza accesso: schermata di accesso grande sopra l'app, che resta sfocata sotto
 C.gate=()=>{
-  const verify=C.mustVerify(),on=!!window.LENZA_FB?.apiKey&&C.ready&&(!C.user||verify);let g=document.getElementById('gate');
+  const verify=C.mustVerify(),on=!!window.LENZA_FB?.apiKey&&C.ready&&C.authKnown&&(!C.user||verify);let g=document.getElementById('gate');
   if(!on){if(g)g.remove();document.body.classList.remove('gated');return;}
   if(g&&g.dataset.v===String(verify))return;if(g)g.remove();
   if(verify){
